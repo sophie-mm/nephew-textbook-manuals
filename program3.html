@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 3 HTML</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: #fff; color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px; line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent, .pill .w { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en, .en-b { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 { color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px; padding-bottom: 8px; border-bottom: 4px solid #f2b6c4; }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .cards.stack { grid-template-columns: 1fr; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.blue { background: #eef6fa; border-color: #c8dde8; }
+  .card.pink { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.blue { background: #eef6fa; border-color: #c8dde8; }
+  .note h3 { margin-top: 0; }
+  .strike { color: #c0392b; text-decoration: line-through; text-decoration-thickness: 2.5px; }
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 4px 2px; margin-right: 18px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff; font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none; }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box { border: 2.5px solid; border-radius: 14px; padding: 8px 20px; font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 58px; }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; }
+  .box.subj { background: #d9ecfa; border-color: #7fb3d9; }
+  .box.can { background: #fdf0c2; border-color: #e3c15e; }
+  .box.verb { background: #fde3ea; border-color: #e88aa5; }
+  .box.comp { background: #e2f2d8; border-color: #8fbf6f; }
+  .box.adv { background: #e9e2f7; border-color: #b39ddb; }
+  .box.say-w { margin: 0; }
+  .sent-line { font-size: 21px; margin: 6px 0 18px; }
+  .sent-line .say-s, p .say-s, td .say-s { color: #174a66; font-weight: 700; }
+  .chunk-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0 10px; }
+  .chunk { border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 12px; display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+  .arrow-diagram { max-width: 400px; margin: 18px 0 8px; }
+  .arrow-row { display: grid; grid-template-columns: 1fr 0.8fr 1.1fr; gap: 10px; align-items: stretch; }
+  .arrow-row .box { padding: 8px 6px; }
+  .arrow-mid { position: relative; height: 66px; }
+  .arrow-mid svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .arrow-mid .lbl { position: absolute; left: 42%; top: 26px; color: #9e3d5e; font-weight: 700; white-space: nowrap; }
+  .pills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 16px 0 20px; }
+  .pill { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 999px; padding: 7px 20px; display: flex; align-items: baseline; gap: 14px; line-height: 1.6; }
+  .pill .w { color: #174a66; font-weight: 700; min-width: 118px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+  .q { display: flex; align-items: baseline; gap: 4px; margin: 0 0 14px; font-size: 20px; }
+  .q .num { align-self: center; }
+  .blank { display: inline-block; min-width: 74px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  .blank.long { min-width: 190px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #fdf0f3; border: 1.5px solid #f0cbd4; border-radius: 18px; padding: 18px 22px 10px; font-size: 24px; line-height: 2.0; color: #174a66; font-weight: 700; }
+  .template .blank { min-width: 200px; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .box { font-size: 21px; padding: 7px 13px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk { padding: 10px 8px; gap: 7px; }
+    .pills { gap: 8px; }
+    .pill { padding: 6px 13px; gap: 8px; font-size: 15.5px; }
+    .pill .w { min-width: 0; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .template { font-size: 20px; padding: 14px 16px 8px; }
+    .template .blank { min-width: 130px; }
+    .blank.long { min-width: 140px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow-mid .lbl { left: 40%; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges"><span class="badge navy">教科書 p.38〜44</span><span class="badge pink">ver7</span></div>
+  <h1>Program 3 説明書<br>できること・できないことを言ってみよう</h1>
+  <p class="lead">「すしを作ることができます。」「でも、魚を食べることができません。」<br>この Program では、以下のような文が理解でき、自分や友だち、家族のできることを英語で言ったり、相手に聞いたりできるようになります。</p>
+  <div class="cards stack">
+    <div class="card pink"><span class="sent say say-s" data-say="I can make sushi.">I can make sushi.</span>私はすしを作ることができます。</div>
+    <div class="card pink"><span class="sent say say-s" data-say="But I can't eat fish.">But I can’t eat fish.</span>でも、私は魚を食べることができません。</div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc">
+    <h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／can（〜することができます）</a>
+    <a href="#verbs"><b>3</b>新しい動きの言葉の一覧</a>
+    <a href="#cant"><b>4</b>can’t（〜することができません）</a>
+    <a href="#question"><b>5</b>Can you 〜?（質問の作り方）</a>
+    <a href="#what"><b>6</b>What can you 〜?（何ができますか）</a>
+    <a href="#well"><b>7</b>well・fast と play の使い方</a>
+    <a href="#family"><b>8</b>家族・人の言葉</a>
+    <a href="#small"><b>9</b>小さい言葉と決まり文句</a>
+    <a href="#practice"><b>10</b>練習</a>
+    <a href="#write"><b>11</b>自分のできることを書こう／チェックリスト</a>
+  </nav>
+</header>
+
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">できること</span><span class="sent say say-s" data-say="I can make sushi.">I can make sushi.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">できないこと</span><span class="sent say say-s" data-say="I can't eat fish.">I can’t eat fish.</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">質問する</span><span class="sent say say-s" data-say="Can you swim?">Can you swim?</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">何ができるか聞く</span><span class="sent say say-s" data-say="What can you make?">What can you make?</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">上手に・速く</span><span class="sent say say-s" data-say="My grandmother can sing well.">My grandmother can sing well.</span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">発表する</span><span class="sent say say-s" data-say="I can dribble the ball well.">I can dribble the ball well.</span></div>
+  </div>
+  <h2 style="margin-top:44px"><span class="en say say-w" data-say="can">can</span>（〜することができます）</h2>
+  <p><b class="en say say-w" data-say="can">can</b> は「〜することができます」という意味です。動きの言葉の前に置きます。後ろの動きの言葉は、そのままの形で使います。</p>
+  <p><b class="en say say-w" data-say="can">can</b> の品詞は、助動詞です。助動詞とは、動きの言葉の前に置いて、「できる」のような意味を足す言葉のことです。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">だれが（私は）</span></div>
+    <div class="box can say say-w" data-say="can">can<span class="sub">〜することができます</span></div>
+    <div class="box verb say say-w" data-say="make">make<span class="sub">動き（作る）</span></div>
+    <div class="box comp say say-w" data-say="sushi">sushi.<span class="sub">なに（すしを）</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I can make sushi.">I can make sushi.</span> 私はすしを作ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Ken can swim.">Ken can swim.</span> 健は泳ぐことができます。</p>
+  <div class="note cream">
+    <p><b>主語（だれが）が変わっても、<span class="en say say-w" data-say="can">can</span> は変わりません。</b></p>
+    <p>Program 1 の <b class="en say say-w" data-say="am">am</b> / <b class="en say say-w" data-say="are">are</b> は、主語（だれが）が変わると形が変わりました。でも <b class="en say say-w" data-say="can">can</b> は、いつも同じ形です。</p>
+    <p class="sent-line" style="margin-bottom:8px"><span class="say say-s" data-say="I can swim.">I can swim.</span> / <span class="say say-s" data-say="You can swim.">You can swim.</span> / <span class="say say-s" data-say="Ken can swim.">Ken can swim.</span> / <span class="say say-s" data-say="Emily can swim.">Emily can swim.</span></p>
+  </div>
+</section>
+
+<section id="verbs">
+  <h2>新しい動きの言葉の一覧</h2>
+  <p>この Program で新しく出てくる動きの言葉です。<b class="en say say-w" data-say="can">can</b> の後ろに、そのままの形で置きます。〜のところに、文の「なに」が入ります。</p>
+  <div class="pills">
+    <div class="pill"><span class="w say say-w" data-say="swim">swim</span><span>泳ぐ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="dance">dance</span><span>踊る</span></div>
+    <div class="pill"><span class="w say say-w" data-say="ski">ski</span><span>スキーをする</span></div>
+    <div class="pill"><span class="w say say-w" data-say="skate">skate</span><span>スケートをする</span></div>
+    <div class="pill"><span class="w say say-w" data-say="sing">sing</span><span>〜を歌う・歌う</span></div>
+    <div class="pill"><span class="w say say-w" data-say="run">run</span><span>走る</span></div>
+    <div class="pill"><span class="w say say-w" data-say="jump">jump</span><span>跳ぶ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="fly">fly</span><span>飛ぶ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="climb">climb</span><span>〜に登る</span></div>
+    <div class="pill"><span class="w say say-w" data-say="carry">carry</span><span>〜を運ぶ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="help">help</span><span>〜を助ける</span></div>
+    <div class="pill"><span class="w say say-w" data-say="perform">perform</span><span>演じる</span></div>
+    <div class="pill"><span class="w say say-w" data-say="choose">choose</span><span>〜を選ぶ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="practice">practice</span><span>〜を練習する</span></div>
+    <div class="pill"><span class="w say say-w" data-say="dribble">dribble</span><span>〜をドリブルする</span></div>
+    <div class="pill"><span class="w say say-w" data-say="find">find</span><span>〜を見つける</span></div>
+    <div class="pill"><span class="w say say-w" data-say="know">know</span><span>〜を知っている</span></div>
+    <div class="pill"><span class="w say say-w" data-say="want">want</span><span>〜がほしい</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Ken can dance.">Ken can dance.</span> 健は踊ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Saizo can climb trees.">Saizo can climb trees.</span> サイゾーは木に登ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My robot can carry heavy things.">My robot can carry heavy things.</span> 私のロボットは重い物を運ぶことができます。</p>
+  <div class="note cream">
+    <h3 style="color:#21303c">自動詞と他動詞</h3>
+    <p>名前は難しく見えますが、覚えるのは『対象がいるかどうか』だけです。</p>
+    <p>主語と動詞で文が完結する動詞を自動詞、動詞の後ろに対象を書くことができる（書く必要がある）動詞を他動詞と呼びます。</p>
+    <p>自動詞の例：<span class="say say-s" data-say="I can swim.">I can swim.</span>（私は泳ぐことができます）← 主語＋動詞で文ができています。</p>
+    <p>他動詞の例：<span class="say say-s" data-say="I can make sushi.">I can make sushi.</span>（私はすしを作ることができます）← <b class="en say say-w" data-say="make">make</b> の後ろに対象 <b class="en say say-w" data-say="sushi">sushi</b> があります。</p>
+    <p><b class="en say say-w" data-say="cook">cook</b> のように、両方の使い方ができる動詞もあります。（<span class="say say-s" data-say="I can cook dinner.">I can cook dinner.</span> / <span class="say say-s" data-say="I can cook.">I can cook.</span>）</p>
+  </div>
+</section>
+
+<section id="cant">
+  <h2><span class="en say say-w" data-say="can't">can’t</span>（〜することができません）</h2>
+  <p>「〜することができません」と言いたいときは、<b class="en say say-w" data-say="can">can</b> の代わりに <b class="en say say-w" data-say="can't">can’t</b> を使います。後ろの動きの言葉は、そのままの形です。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">だれが（私は）</span></div>
+    <div class="box can say say-w" data-say="can't">can’t<span class="sub">できません</span></div>
+    <div class="box verb say say-w" data-say="eat">eat<span class="sub">動き（食べる）</span></div>
+    <div class="box comp say say-w" data-say="fish">fish.<span class="sub">なに（魚を）</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="But I can't eat fish.">But I can’t eat fish.</span> でも、私は魚を食べることができません。</p>
+  <div class="note blue">
+    <p><b class="en say say-w" data-say="can't">can’t</b> は <b class="en say say-w" data-say="cannot">cannot</b> を短くした形（短縮形）です。<b class="en say say-w" data-say="cannot">cannot</b> の <b class="en">no</b> が消えて、代わりに ’ を置きます。上の図では、<b class="en say say-w" data-say="can't">can’t</b> を1つの四角に入れて、1語に見せています。</p>
+    <p class="sent-line" style="font-size:24px;margin-bottom:8px"><b class="en say say-w" data-say="cannot">can<span class="strike">no</span>t</b>　→　<b class="en say say-w" data-say="can't">can’t</b></p>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Emily can't play the guitar.">Emily can’t play the guitar.</span> エミリーはギターを弾くことができません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Daniel can't skate.">Daniel can’t skate.</span> ダニエルはスケートをすることができません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Ken can't sing well.">Ken can’t sing well.</span> 健は上手に歌うことができません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I can't fly.">I can’t fly.</span> 私は飛ぶことができません。</p>
+  <div class="note green">
+    <p><b class="en say say-w" data-say="but">but</b> は「でも」という意味です。文の最初に置くと、前の文と反対のことを言えます。</p>
+    <p class="sent-line" style="margin-bottom:4px"><span class="say say-s" data-say="I can make sushi.">I can make sushi.</span> <span class="say say-s" data-say="But I can't eat fish.">But I can’t eat fish.</span></p>
+    <p>私はすしを作ることができます。でも、私は魚を食べることができません。</p>
+  </div>
+</section>
+
+<section id="question">
+  <h2><span class="en say say-w" data-say="Can you">Can you</span> 〜?（質問の作り方）</h2>
+  <p>「〜することができますか」と聞くときは、<b class="en say say-w" data-say="can">can</b> を文の前に出します。最後には ? を付けます。</p>
+  <div class="arrow-diagram">
+    <div class="arrow-row">
+      <div class="box subj say say-w" data-say="You">You</div>
+      <div class="box can say say-w" data-say="can">can</div>
+      <div class="box verb say say-w" data-say="swim">swim.</div>
+    </div>
+    <div class="arrow-mid" aria-hidden="true">
+      <svg viewBox="0 0 400 58" preserveAspectRatio="none"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#9e3d5e"></path></marker></defs><path d="M188,2 C188,42 105,32 66,48" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path><circle cx="188" cy="3" r="4.5" fill="#9e3d5e"></circle></svg>
+      <span class="lbl"><span class="en">can</span> が前へ出る</span>
+    </div>
+    <div class="arrow-row">
+      <div class="box can say say-w" data-say="Can">Can</div>
+      <div class="box subj say say-w" data-say="you">you</div>
+      <div class="box verb say say-w" data-say="swim">swim?</div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Can you swim?">Can you swim?</span> あなたは泳ぐことができますか。</p>
+  <div class="cards">
+    <div class="card green"><span class="sent say say-s" data-say="Yes, I can.">Yes, I can.</span>はい、できます。</div>
+    <div class="card pink"><span class="sent say say-s" data-say="No, I can't.">No, I can’t.</span>いいえ、できません。</div>
+  </div>
+  <h3><span class="en say say-w" data-say="Do you">Do you</span> 〜? との違い</h3>
+  <table>
+    <tr><th>聞きたいこと</th><th>質問</th><th>答え</th></tr>
+    <tr><td>すること（習慣）</td><td><span class="say say-s" data-say="Do you play tennis?">Do you play tennis?</span><br>あなたはテニスをしますか。</td><td class="en-cell"><span class="say say-s" data-say="Yes, I do.">Yes, I do.</span> / <span class="say say-s" data-say="No, I don't.">No, I don’t.</span></td></tr>
+    <tr><td>できること（能力）</td><td><span class="say say-s" data-say="Can you play tennis?">Can you play tennis?</span><br>あなたはテニスをすることができますか。</td><td class="en-cell"><span class="say say-s" data-say="Yes, I can.">Yes, I can.</span> / <span class="say say-s" data-say="No, I can't.">No, I can’t.</span></td></tr>
+  </table>
+  <p>答えるときは、質問の最初に出てきた言葉（<b class="en say say-w" data-say="do">do</b> か <b class="en say say-w" data-say="can">can</b>）を使って答えます。だから、<b class="en say say-w" data-say="Can you">Can you</b> 〜? の質問には <b class="en say say-w" data-say="can">can</b> で答えます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Can you cook Japanese food?">Can you cook Japanese food?</span> あなたは日本食を作ることができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Can you run fast?">Can you run fast?</span> あなたは速く走ることができますか。</p>
+</section>
+
+<section id="what">
+  <h2><span class="en say say-w" data-say="What can you">What can you</span> 〜?（何ができますか）</h2>
+  <p><b class="en say say-w" data-say="What">What</b> は「何」という意味です。質問の最初に <b class="en say say-w" data-say="What">What</b> を置くと、「何を〜することができますか」と聞けます。</p>
+  <div class="chunk-row">
+    <div class="chunk">
+      <div class="box adv say say-w" data-say="What">What</div>
+      <div class="box can say say-w" data-say="can">can</div>
+      <div class="box subj say say-w" data-say="you">you</div>
+    </div>
+    <div class="box verb say say-w" data-say="make">make?</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="What can you make?">What can you make?</span> あなたは何を作ることができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I can make ramen.">I can make ramen.</span> 私はラーメンを作ることができます。</p>
+  <table>
+    <tr><th>質問</th><th>意味</th><th>答えの例</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="What can you make?">What can you make?</span></td><td>あなたは何を作ることができますか。</td><td class="en-cell"><span class="say say-s" data-say="I can make ramen.">I can make ramen.</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="What can you do?">What can you do?</span></td><td>あなたは何をすることができますか。</td><td><span class="say say-s" data-say="I can do the bon dance.">I can do the bon dance.</span><br>私は盆踊りを踊ることができます。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="What can you see?">What can you see?</span></td><td>あなたは何を見ることができますか。</td><td><span class="say say-s" data-say="I can see a bird.">I can see a bird.</span><br>私は鳥を見ることができます。</td></tr>
+  </table>
+  <div class="note blue"><p><b class="en say say-w" data-say="What can you">What can you</b> 〜? は、ひとかたまりで覚えましょう。答えるときは <b class="en say say-w" data-say="I can">I can</b> 〜. の形で、できることを言います。</p></div>
+  <p class="sent-line"><span class="say say-s" data-say="I see a bird.">I see a bird.</span> 私は鳥を見ます。（見えている、ということです）</p>
+  <p class="sent-line"><span class="say say-s" data-say="I can see a bird.">I can see a bird.</span> 私は鳥を見ることができます。（見ることができる、ということです）</p>
+  <p class="sent-line"><span class="say say-s" data-say="I can't see a bird.">I can’t see a bird.</span> 私は鳥を見ることができません。</p>
+</section>
+
+<section id="well">
+  <h2><span class="en say say-w" data-say="well">well</span>・<span class="en say say-w" data-say="fast">fast</span> と <span class="en say say-w" data-say="play">play</span> の使い方</h2>
+  <p><b class="en say say-w" data-say="well">well</b> は「上手に」、<b class="en say say-w" data-say="fast">fast</b> は「速く」という意味です。どちらも、動きの言葉の後ろに置きます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="My grandmother">My grandmother</div>
+    <div class="box can say say-w" data-say="can">can</div>
+    <div class="box verb say say-w" data-say="sing">sing</div>
+    <div class="box adv say say-w" data-say="well">well.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="My grandmother can sing well.">My grandmother can sing well.</span> 私の祖母は上手に歌うことができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Can you run fast?">Can you run fast?</span> あなたは速く走ることができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I can dribble the ball well.">I can dribble the ball well.</span> 私は上手にボールをドリブルできます。</p>
+  <div class="note blue"><p>「なに」があるときは、<b class="en say say-w" data-say="well">well</b> はその後ろに置きます。<b class="en say say-w" data-say="dribble the ball well">dribble the ball well</b>（ボールを上手にドリブルする）の順です。</p></div>
+  <h3>楽器には <span class="en say say-w" data-say="the">the</span>、スポーツには <span class="en say say-w" data-say="the">the</span> なし</h3>
+  <table>
+    <tr><th></th><th>言い方</th><th>例</th></tr>
+    <tr><td>楽器<br>（ピアノ・ギターなど）</td><td class="en-cell"><span class="say say-w" data-say="play the">play the</span> 〜</td><td><span class="say say-s" data-say="Emily can play the piano.">Emily can play the piano.</span><br>エミリーはピアノを弾くことができます。<br><span class="say say-s" data-say="I can play the guitar.">I can play the guitar.</span><br>私はギターを弾くことができます。</td></tr>
+    <tr><td>スポーツ<br>（サッカー・テニスなど）</td><td class="en-cell"><span class="say say-w" data-say="play">play</span> 〜<br>（<span class="en">the</span> なし）</td><td><span class="say say-s" data-say="I can play soccer.">I can play soccer.</span><br>私はサッカーをすることができます。<br><span class="say say-s" data-say="I can play tennis.">I can play tennis.</span><br>私はテニスをすることができます。</td></tr>
+  </table>
+  <p>楽器の名前の前には <b class="en say say-w" data-say="the">the</b> を付け、スポーツの名前の前には付けません。ひとかたまりで覚えましょう。</p>
+</section>
+
+<section id="family">
+  <h2>家族・人の言葉</h2>
+  <p>この Program では、家族のできることを言う文がたくさん出てきます。人の名前の前に <b class="en say say-w" data-say="my">my</b>（私の）を付けます。</p>
+  <div class="pills">
+    <div class="pill"><span class="w say say-w" data-say="brother">brother</span><span>兄・弟</span></div>
+    <div class="pill"><span class="w say say-w" data-say="sister">sister</span><span>姉・妹</span></div>
+    <div class="pill"><span class="w say say-w" data-say="father">father</span><span>父</span></div>
+    <div class="pill"><span class="w say say-w" data-say="mother">mother</span><span>母</span></div>
+    <div class="pill"><span class="w say say-w" data-say="grandfather">grandfather</span><span>祖父</span></div>
+    <div class="pill"><span class="w say say-w" data-say="grandmother">grandmother</span><span>祖母</span></div>
+    <div class="pill"><span class="w say say-w" data-say="uncle">uncle</span><span>おじ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="aunt">aunt</span><span>おば</span></div>
+    <div class="pill"><span class="w say say-w" data-say="cousin">cousin</span><span>いとこ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="people">people</span><span>人々</span></div>
+  </div>
+  <div class="chunk-row">
+    <div class="chunk">
+      <div class="box subj say say-w" data-say="My">My</div>
+      <div class="box comp say say-w" data-say="brother">brother</div>
+    </div>
+    <div class="box can say say-w" data-say="can">can</div>
+    <div class="box verb say say-w" data-say="make">make</div>
+    <div class="box comp say say-w" data-say="a delicious omelet">a delicious omelet.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="My brother can make a delicious omelet.">My brother can make a delicious omelet.</span> 私の兄はおいしいオムレツを作ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My father can cook dinner.">My father can cook dinner.</span> 私の父は夕ごはんを作ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My mother can make miso soup.">My mother can make miso soup.</span> 私の母はみそ汁を作ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My uncle can swim well.">My uncle can swim well.</span> 私のおじは上手に泳ぐことができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My aunt can sing well.">My aunt can sing well.</span> 私のおばは上手に歌うことができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My cousin can dance well.">My cousin can dance well.</span> 私のいとこは上手に踊ることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="My grandfather can ski.">My grandfather can ski.</span> 私の祖父はスキーをすることができます。</p>
+  <div class="note green"><p>主語（だれが）が変わっても <b class="en say say-w" data-say="can">can</b> は同じ形でしたね。家族の名前を入れ替えるだけで、いろいろな文が作れます。</p></div>
+</section>
+
+<section id="small">
+  <h2>小さい言葉と決まり文句</h2>
+  <h3><span class="en say say-w" data-say="on">on</span>（〜で・〜の上に）</h3>
+  <p class="sent-line"><span class="say say-s" data-say="I often watch talent shows on the internet.">I often watch talent shows on the internet.</span> 私はよくインターネットでタレントショーを見ます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I watch their games on TV.">I watch their games on TV.</span> 私はテレビで彼女たちの試合を見ます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Saizo can walk on water.">Saizo can walk on water.</span> サイゾーは水の上を歩くことができます。</p>
+  <p><b class="en say say-w" data-say="on the internet">on the internet</b>（インターネットで）、<b class="en say say-w" data-say="on TV">on TV</b>（テレビで）、<b class="en say say-w" data-say="on water">on water</b>（水の上を）のように、ひとかたまりで覚えましょう。</p>
+  <h3><span class="en say say-w" data-say="for you">for you</span> と <span class="en say say-w" data-say="together">together</span></h3>
+  <p class="sent-line"><span class="say say-s" data-say="Then I can make natto rolls for you.">Then I can make natto rolls for you.</span> それなら、あなたに納豆巻きを作ることができます。</p>
+  <p><b class="en say say-w" data-say="Then">Then</b> は「それなら・では」という意味で、文の最初に置いて、前の話を受けてつなぎます。</p>
+  <p><b class="en say say-w" data-say="for you">for you</b> は「あなたに・あなたのために」という意味です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You can perform together.">You can perform together.</span> あなたたちは一緒に演じることができます。</p>
+  <p><b class="en say say-w" data-say="together">together</b> は「一緒に」という意味の副詞で、文の最後に置きます。</p>
+  <h3><span class="en say say-w" data-say="want to">want to</span> 〜（〜したい）と <span class="en say say-w" data-say="like">like</span>（〜のように）</h3>
+  <p class="sent-line"><span class="say say-s" data-say="I want to dance like EBIKEN.">I want to dance like EBIKEN.</span> 私は EBIKEN のように踊りたいです。</p>
+  <p><b class="en say say-w" data-say="want to">want to</b> 〜 は「〜したい」という意味です。ここでは意味だけ覚えましょう。</p>
+  <p>この文の <b class="en say say-w" data-say="like">like</b> は「〜のように」という意味です。Program 2 の <b class="en say say-w" data-say="like">like</b>（〜が好き）とは、意味が違います。</p>
+  <h3>会話の決まり文句</h3>
+  <table>
+    <tr><td class="en-cell"><span class="say say-s" data-say="That's great.">That’s great.</span></td><td>すごいですね。</td><td class="en-cell"><span class="say say-s" data-say="Wonderful.">Wonderful.</span></td><td>すばらしいですね。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Good luck!">Good luck!</span></td><td>がんばってね！</td><td class="en-cell"><span class="say say-s" data-say="Me too.">Me too.</span></td><td>私もです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I'm so excited!">I’m so excited!</span></td><td>とてもわくわくしています！</td><td class="en-cell"><span class="say say-s" data-say="Let's have a talent show.">Let’s have a talent show.</span></td><td>タレントショーを開きましょう。</td></tr>
+  </table>
+</section>
+
+<section id="practice">
+  <h2>練習</h2>
+  <p>（　）に入る言葉を書いてみましょう。答えは下の「答えを見る」を押すと開きます。</p>
+  <p class="q"><span class="num">1</span><span><b class="en">I (</b> <span class="blank"></span> <b class="en">) make sushi.</b> 私はすしを作ることができます。</span></p>
+  <p class="q"><span class="num">2</span><span><b class="en">I (</b> <span class="blank"></span> <b class="en">) eat fish.</b> 私は魚を食べることができません。</span></p>
+  <p class="q"><span class="num">3</span><span><b class="en">(</b> <span class="blank"></span> <b class="en">) you swim?</b> あなたは泳ぐことができますか。</span></p>
+  <p class="q"><span class="num">4</span><span>3の質問に「はい」で答えましょう。<b class="en">Yes, I (</b> <span class="blank"></span> <b class="en">).</b></span></p>
+  <p class="q"><span class="num">5</span><span><b class="en">(</b> <span class="blank"></span> <b class="en">) can you make?</b> あなたは何を作ることができますか。</span></p>
+  <p class="q"><span class="num">6</span><span>並べ替えましょう。<b class="en">（well / sing / can / grandmother / my）</b><br><span class="blank long"></span>. 私の祖母は上手に歌うことができます。</span></p>
+  <p class="q"><span class="num">7</span><span><b class="en">Emily can play (</b> <span class="blank"></span> <b class="en">) piano.</b> エミリーはピアノを弾くことができます。</span></p>
+  <p class="q"><span class="num">8</span><span><b class="en">I play (</b> <span class="blank"></span> <b class="en">) soccer.</b> の（　）には何が入りますか。何も入らないときは × を書きましょう。</span></p>
+  <p class="q"><span class="num">9</span><span><b class="en">Ken can run (</b> <span class="blank"></span> <b class="en">).</b> 健は速く走ることができます。</span></p>
+  <p class="q"><span class="num">10</span><span><b class="en">Do you (</b> <span class="blank"></span> <b class="en">) EBIKEN?</b> EBIKEN を知っていますか。</span></p>
+  <details class="answer">
+    <summary>答えを見る</summary>
+    <div class="ans"><b>答え</b>　1 <b class="en say say-w" data-say="can">can</b>　2 <b class="en say say-w" data-say="can't">can’t</b>　3 <b class="en say say-w" data-say="Can">Can</b>　4 <b class="en say say-w" data-say="can">can</b>　5 <b class="en say say-w" data-say="What">What</b>　6 <b class="en say say-s" data-say="My grandmother can sing well.">My grandmother can sing well</b>　7 <b class="en say say-w" data-say="the">the</b>　8 ×（何も入りません）　9 <b class="en say say-w" data-say="fast">fast</b>　10 <b class="en say say-w" data-say="know">know</b></div>
+  </details>
+</section>
+
+<section id="write">
+  <h2>自分のできることを書こう</h2>
+  <p>型に言葉を入れて、自分のできることを英語で書いてみましょう。言葉は3ページの一覧から選べます。</p>
+  <div class="template">
+    <div><span class="say say-s" data-say="Hello, everyone.">Hello, everyone.</span></div>
+    <div><span class="say say-s" data-say="I can">I can</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I can">I can</span> <span class="blank"></span> <span class="en">well.</span></div>
+    <div><span class="say say-s" data-say="I can't">I can’t</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="Thank you.">Thank you.</span></div>
+  </div>
+  <p style="margin-top:16px">例：<span class="say say-s" data-say="Hello, everyone.">Hello, everyone.</span> <span class="say say-s" data-say="I love soccer.">I love soccer.</span> <span class="say say-s" data-say="I can dribble the ball well.">I can dribble the ball well.</span> <span class="say say-s" data-say="I'm a midfielder.">I’m a midfielder.</span> <span class="say say-s" data-say="Thank you.">Thank you.</span></p>
+  <p>みなさん、こんにちは。私はサッカーが大好きです。私は上手にボールをドリブルできます。私はミッドフィールダーです。ありがとうございました。</p>
+  <h3>チェックリスト</h3>
+  <ul class="check">
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="can">can</b> を使って「〜することができます」と言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="can't">can’t</b> を使って「〜することができません」と言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Can you">Can you 〜?</b> と聞いて、<b class="en say say-s" data-say="Yes, I can.">Yes, I can.</b> / <b class="en say say-s" data-say="No, I can't.">No, I can’t.</b> と答えられる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="What can you">What can you 〜?</b> で、何ができるか聞ける</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="well">well</b> / <b class="en say say-w" data-say="fast">fast</b> の置き場所と、楽器の <b class="en say say-w" data-say="the">the</b> が分かる</span></li>
+    <li><span class="sq"></span><span>家族のできることを言える</span></li>
+  </ul>
+  <div class="note green"><p>ここまでできたら、Program 3 は終わりです。書いた文を声に出して読んでみましょう。</p></div>
+</section>
+
+<footer><span>Program 3 説明書（教科書 p.38〜44）</span><span>ver7・HTML版</span></footer>
+</main>
+<script>
+(function () {
+  var AUDIO = {"But I can't eat fish.": "a422-but-i-cant-eat-fish.mp3", "Can": "a415-can.mp3", "Can you cook Japanese food?": "a428-can-you-cook-japanese-food.mp3", "Can you run fast?": "a488-can-you-run-fast.mp3", "Can you swim?": "a442-can-you-swim.mp3", "Daniel can't skate.": "a477-daniel-cant-skate.mp3", "Do you play tennis?": "a350-do-you-play-tennis.mp3", "Emily can play the piano.": "a472-emily-can-play-the-piano.mp3", "Emily can swim.": "a454-emily-can-swim.mp3", "Emily can't play the guitar.": "a474-emily-cant-play-the-guitar.mp3", "Good luck!": "a510-good-luck.mp3", "Hello, everyone.": "a573-hello-everyone.mp3", "I": "a010-i.mp3", "I can do the bon dance.": "a526-i-can-do-the-bon-dance.mp3", "I can dribble the ball well.": "a580-i-can-dribble-the-ball-well.mp3", "I can make ramen.": "a433-i-can-make-ramen.mp3", "I can make sushi.": "a416-i-can-make-sushi.mp3", "I can play the guitar.": "a497-i-can-play-the-guitar.mp3", "I can see a bird.": "a559-i-can-see-a-bird.mp3", "I can swim.": "a564-i-can-swim.mp3", "I can't fly.": "a567-i-cant-fly.mp3", "I can't see a bird.": "a560-i-cant-see-a-bird.mp3", "I love soccer.": "a577-i-love-soccer.mp3", "I often watch talent shows on the internet.": "a515-i-often-watch-talent-shows-on-the-internet.mp3", "I see a bird.": "a558-i-see-a-bird.mp3", "I want to dance like EBIKEN.": "a520-i-want-to-dance-like-ebiken.mp3", "I watch their games on TV.": "a586-i-watch-their-games-on-tv.mp3", "I'm a midfielder.": "a582-im-a-midfielder.mp3", "I'm so excited!": "a508-im-so-excited.mp3", "Ken can dance.": "a449-ken-can-dance.mp3", "Ken can swim.": "a447-ken-can-swim.mp3", "Ken can't sing well.": "a512-ken-cant-sing-well.mp3", "Let's have a talent show.": "a496-lets-have-a-talent-show.mp3", "Me too.": "a099-me-too.mp3", "My": "a117-my.mp3", "My aunt can sing well.": "a465-my-aunt-can-sing-well.mp3", "My brother can make a delicious omelet.": "a437-my-brother-can-make-a-delicious-omelet.mp3", "My cousin can dance well.": "a467-my-cousin-can-dance-well.mp3", "My father can cook dinner.": "a459-my-father-can-cook-dinner.mp3", "My grandfather can ski.": "a469-my-grandfather-can-ski.mp3", "My grandmother can sing well.": "a440-my-grandmother-can-sing-well.mp3", "My robot can carry heavy things.": "a549-my-robot-can-carry-heavy-things.mp3", "My uncle can swim well.": "a463-my-uncle-can-swim-well.mp3", "No, I can't.": "a444-no-i-cant.mp3", "No, I don't.": "a216-no-i-dont.mp3", "Saizo can climb trees.": "a539-saizo-can-climb-trees.mp3", "Saizo can walk on water.": "a536-saizo-can-walk-on-water.mp3", "Thank you.": "a587-thank-you.mp3", "That's great.": "a418-thats-great.mp3", "Then": "a423-then.mp3", "Then I can make natto rolls for you.": "a426-then-i-can-make-natto-rolls-for-you.mp3", "What": "a430-what.mp3", "What can you do?": "a524-what-can-you-do.mp3", "What can you make?": "a431-what-can-you-make.mp3", "What can you see?": "a563-what-can-you-see.mp3", "Wonderful.": "a500-wonderful.mp3", "Yes, I can.": "a429-yes-i-can.mp3", "Yes, I do.": "a224-yes-i-do.mp3", "You": "a014-you.mp3", "You can perform together.": "a502-you-can-perform-together.mp3", "am": "a011-am.mp3", "are": "a015-are.mp3", "aunt": "a464-aunt.mp3", "brother": "a434-brother.mp3", "but": "a419-but.mp3", "can": "a415-can.mp3", "can't": "a420-cant.mp3", "carry": "a546-carry.mp3", "choose": "a503-choose.mp3", "climb": "a537-climb.mp3", "cook": "a251-cook.mp3", "cousin": "a466-cousin.mp3", "dance": "a448-dance.mp3", "do": "a210-do.mp3", "dribble": "a578-dribble.mp3", "eat": "a373-eat.mp3", "fast": "a487-fast.mp3", "father": "a458-father.mp3", "find": "a554-find.mp3", "fish": "a421-fish.mp3", "fly": "a550-fly.mp3", "grandfather": "a468-grandfather.mp3", "grandmother": "a438-grandmother.mp3", "help": "a540-help.mp3", "jump": "a565-jump.mp3", "know": "a516-know.mp3", "like": "a110-like.mp3", "make": "a256-make.mp3", "mother": "a460-mother.mp3", "my": "a117-my.mp3", "on": "a219-on.mp3", "people": "a541-people.mp3", "perform": "a501-perform.mp3", "play": "a222-play.mp3", "practice": "a569-practice.mp3", "run": "a486-run.mp3", "sing": "a382-sing.mp3", "sister": "a770-sister.mp3", "skate": "a476-skate.mp3", "ski": "a450-ski.mp3", "sushi": "a376-sushi.mp3", "swim": "a441-swim.mp3", "the": "a083-the.mp3", "together": "a130-together.mp3", "uncle": "a462-uncle.mp3", "want": "a123-want.mp3", "well": "a439-well.mp3", "you": "a014-you.mp3"};
+  var BASE = "https://sophie-mm.github.io/my-voice-english-trial/audio/";
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  var current = null;
+  var audio = null;
+  function stop() {
+    if (audio) { audio.pause(); audio = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (current) { current.classList.remove('playing'); current = null; }
+  }
+  function speak(el, text) {
+    if (!window.speechSynthesis) { el.classList.remove('playing'); if (current === el) current = null; return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = function () { el.classList.remove('playing'); if (current === el) current = null; };
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    stop();
+    current = el;
+    el.classList.add('playing');
+    var file = AUDIO[text];
+    if (file) {
+      audio = new Audio(BASE + file);
+      var fellBack = false;
+      audio.onended = function () { el.classList.remove('playing'); if (current === el) current = null; audio = null; };
+      audio.onerror = function () { if (fellBack) return; fellBack = true; audio = null; speak(el, text); };
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { if (fellBack) return; fellBack = true; audio = null; speak(el, text); });
+    } else {
+      speak(el, text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
