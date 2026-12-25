@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 10</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px;
+    line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en, .en-b { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 {
+    color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px;
+    padding-bottom: 8px; border-bottom: 4px solid #f2b6c4;
+  }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+
+  /* ---- 音声マーク ---- */
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  /* 単語：マークなし。単語そのものを押すと鳴る */
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  /* 文：マークは文頭 */
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+
+  /* ---- 表紙 ---- */
+  .paw { font-size: 44px; line-height: 1; color: #f2a0b5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  .badge.rose { background: #9e3d5e; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+
+  /* ---- カード・箱 ---- */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .card.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .note.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .note h3 { margin-top: 0; }
+  .small { color: #6b7a85; font-size: 16px; }
+
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 4px 2px; margin-right: 18px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff;
+    font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none;
+  }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+
+  /* ---- 文の組み立て図の箱 ---- */
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box {
+    border: 2.5px solid; border-radius: 14px; padding: 8px 20px;
+    font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; min-height: 58px;
+  }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; }
+  .box.subj { background: #d9ecfa; border-color: #7fb3d9; }
+  .box.verb   { background: #fde3ea; border-color: #e88aa5; }
+  .box.comp { background: #e2f2d8; border-color: #8fbf6f; }
+  .box.not  { background: #fdf0c2; border-color: #e3c15e; }
+  .box.prep { background: #e9e2f7; border-color: #b39ddb; }
+  .box.say-w { margin: 0; }
+  .op { align-self: center; font-size: 24px; font-weight: 700; color: #9e3d5e; }
+  .punct { align-self: center; font-size: 26px; font-weight: 700; }
+  .sent-line { font-size: 21px; margin: 6px 0 18px; }
+  .sent-line .say-s { color: #174a66; font-weight: 700; }
+
+  /* かたまりの外枠（I'm good at / I'm a fan of） */
+  .chunk-row { display: flex; align-items: center; flex-wrap: wrap; margin: 18px 0 4px; }
+  .chunk-row .i-box { border-radius: 14px 0 0 14px; padding-right: 6px; position: relative; z-index: 1; }
+  .chunk {
+    border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 12px;
+    display: flex; gap: 10px; align-items: stretch; margin-left: -16px;
+  }
+  .chunk .box.m-box { border-radius: 0 14px 14px 0; padding-left: 8px; }
+  .chunk-row .after { margin-left: 12px; }
+  .chunk-label { color: #9e3d5e; font-weight: 700; margin: 2px 0 10px 56px; }
+
+  /* 質問の矢印図 */
+  .arrow-diagram { max-width: 400px; margin: 18px 0 8px; }
+  .arrow-row { display: grid; grid-template-columns: 1.15fr 0.95fr 1.15fr auto; gap: 10px; align-items: stretch; }
+  .arrow-row .box { padding: 8px 6px; }
+  .arrow-mid { position: relative; height: 66px; }
+  .arrow-mid svg { position: absolute; inset: 0; width: calc(100% - 34px); height: 100%; overflow: visible; }
+  .arrow-mid .lbl { position: absolute; left: 57%; top: 26px; color: #9e3d5e; font-weight: 700; white-space: nowrap; }
+
+  /* ---- 表 ---- */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+  .note table th, .note table td { border-color: #d8e4ec; }
+  .note.pink table th { background: #e8f2f8; }
+  .note.pink table td { background: #fff7f9; }
+
+  /* ---- 練習・発表・チェック ---- */
+  .q { display: flex; align-items: baseline; gap: 4px; margin: 0 0 14px; font-size: 20px; }
+  .q .num { align-self: center; }
+  .blank { display: inline-block; min-width: 74px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  .blank.long { min-width: 190px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 18px 22px 10px; font-size: 24px; line-height: 2.0; color: #174a66; font-weight: 700; }
+  .template .blank { min-width: 200px; }
+  .steps p { display: flex; align-items: baseline; margin-bottom: 12px; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .box { font-size: 21px; padding: 7px 13px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk { padding: 10px 8px; gap: 7px; }
+    .chunk-row .after { margin-left: 8px; }
+    .chunk-label { margin-left: 40px; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .template { font-size: 20px; padding: 14px 16px 8px; }
+    .template .blank { min-width: 130px; }
+    .blank.long { min-width: 140px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow-mid .lbl { left: 54%; font-size: 16px; }
+  }
+
+  .box.empty { background:#fff8e6; border-color:#e3c15e; border-style:dashed; min-width:92px; }
+  .joined{display:flex;align-items:stretch}
+  .joined .box:first-child{border-radius:14px 0 0 14px;border-right:none;padding-right:2px}
+  .joined .box:last-child{border-radius:0 14px 14px 0;padding-left:2px}
+  .chunk{border:3.5px solid #9e3d5e;border-radius:22px;padding:12px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .chunk-label{color:#9e3d5e;font-weight:700;margin:2px 0 10px 8px}
+  .arrow-diagram{max-width:560px}
+  .arrow-row.top{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+  .arrow-row.bottom{display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr;gap:10px}
+  .tiny-note{text-align:right;color:#b9c4cc;font-size:12px;margin:26px 0 0}
+  .verbs{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:16px 0 20px}
+  .verb{display:flex;align-items:center;gap:14px;background:#eef6fa;border:1.5px solid #c8dde8;border-radius:999px;padding:6px 18px;font-size:16.5px;line-height:1.55}
+  .verb b{color:#174a66;font-size:19px;min-width:64px;font-family:"Liberation Sans",Arial,sans-serif}
+  .pronoun{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 20px;align-items:stretch}
+  .pronoun .frame{border:3px solid;border-radius:16px;overflow:hidden}
+  .pronoun .frame.blue{border-color:#5b8db8}.pronoun .frame.green{border-color:#6fa653}
+  .pronoun table{margin:0;height:100%}
+  .pronoun th,.pronoun td{text-align:center}
+  .pronoun .frame.blue th{background:#d9ecfa}.pronoun .frame.blue td{background:#f2f8fc}
+  .pronoun .frame.green th{background:#e2f2d8}.pronoun .frame.green td{background:#f4faf0;border-color:#c4dcb8}
+  .pronoun td.en-cell{font-size:21px;line-height:1.35}
+  .pron{display:block;font-size:13.5px;font-weight:400;color:#6b7a85;font-family:"Liberation Sans",Arial,sans-serif}
+  @media (max-width:640px){
+    .verbs{grid-template-columns:1fr}
+    .pronoun{gap:8px}.pronoun table{font-size:15px}.pronoun td.en-cell{font-size:18px}
+    .pronoun th,.pronoun td{padding:6px 4px}.pron{font-size:11.5px}
+    .box.empty{min-width:64px}.chunk{padding:10px 8px;gap:7px}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== 表紙 ===== -->
+<header>
+  <div class="paw"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges">
+    <span class="badge navy">教科書 p.124〜134</span>
+    <span class="badge pink">ver1</span>
+  </div>
+  <h1>Program 10 説明書<br>前の様子を話そう</h1>
+  <p class="lead">そのときしていたことを話そう。<br>
+  「私は30年前、学生でした。」「あなたはとてもかわいかったですね。」「昨夜9時に何をしていましたか。」<br>
+  この Program では、以下のような文が理解でき、前の様子や、そのときしていたことを英語で言ったり、聞いたりできるようになります。</p>
+  <div class="cards">
+    <div class="card pink">
+      <span class="sent say say-s" data-say="I was a student thirty years ago.">I was a student thirty years ago.</span>
+      私は30年前、学生でした。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="I was reading this book.">I was reading this book.</span>
+      私はこの本を読んでいました。
+    </div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc">
+    <h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／was・were（〜でした）</a>
+    <a href="#table"><b>3</b>主語で決まる was と were の表</a>
+    <a href="#question"><b>4</b>質問 Were you busy?／答え方</a>
+    <a href="#not"><b>5</b>否定 wasn't（〜ではありませんでした）</a>
+    <a href="#pastprog"><b>6</b>過去進行形 was・were＋ing（〜していました）</a>
+    <a href="#how"><b>7</b>How was your day?／then・still・thirty years ago</a>
+    <a href="#story1"><b>8</b>物語の言葉（1）What's the matter? など</a>
+    <a href="#story2"><b>9</b>物語の言葉（2）hold on to 〜 など</a>
+    <a href="#words"><b>10</b>新しい言葉の一覧</a>
+    <a href="#practice"><b>11</b>練習</a>
+    <a href="#template"><b>12</b>昨日の夜していたことを話そう／チェックリスト</a>
+  </nav>
+</header>
+
+<!-- ===== 2 地図・was were ===== -->
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">前の様子を言う</span>
+      <span class="sent say say-s" data-say="I was a student.">I was a student.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">前の様子を聞く</span>
+      <span class="sent say say-s" data-say="Were you busy?">Were you busy?</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">〜ではありませんでしたと言う</span>
+      <span class="sent say say-s" data-say="I wasn't so busy.">I wasn’t so busy.</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">そのときしていたことを言う</span>
+      <span class="sent say say-s" data-say="I was reading this book.">I was reading this book.</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">何をしていたか聞く</span>
+      <span class="sent say say-s" data-say="What were you doing?">What were you doing?</span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">物語の言葉が分かる</span>
+      <span class="sent say say-s" data-say="What's the matter?">What’s the matter?</span></div>
+  </div>
+
+  <h3><span class="en say say-w" data-say="was">was</span>・<span class="en say say-w" data-say="were">were</span>（〜でした）</h3>
+  <p><b class="en say say-w" data-say="be">be</b>動詞（<b class="en say say-w" data-say="am">am</b>・<b class="en say say-w" data-say="is">is</b>・<b class="en say say-w" data-say="are">are</b> のことです）にも、過去の形があります。過去とは「今より前のとき」のことです。be動詞の過去の形は <b class="en say say-w" data-say="was">was</b> と <b class="en say say-w" data-say="were">were</b> の2つで、「〜でした」「〜にいました」という意味です。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">私は</span></div>
+    <div class="box be say say-w" data-say="was">was<span class="sub">〜でした</span></div>
+    <div class="box comp say say-w" data-say="a student">a student<span class="sub">学生</span></div>
+    <div class="box prep say say-w" data-say="thirty years ago">thirty years ago.<span class="sub">30年前に</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I was a student thirty years ago.">I was a student thirty years ago.</span> 私は30年前、学生でした。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You were very cute.">You were very cute.</span> あなたはとてもかわいかったですね。</p>
+  <p class="sent-line"><span class="say say-s" data-say="It was delicious.">It was delicious.</span> それはおいしかったです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="All her friends were outside.">All her friends were outside.</span> 彼女の友だちはみんな外にいました。</p>
+  <p><b class="en say say-w" data-say="student">student</b>（学生）や <b class="en say say-w" data-say="delicious">delicious</b>（おいしい）は、今の文でも使った言葉です。今の文では <b class="en say say-w" data-say="am">am</b>・<b class="en say say-w" data-say="is">is</b>・<b class="en say say-w" data-say="are">are</b> を使い、前のことの文では <b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> を使います。</p>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="outside">outside</b> は「外に」という意味です。<b class="en say say-w" data-say="All her friends">All her friends</b> は「彼女の友だちみんな」という意味のかたまりです。主語が「みんな」で2人以上なので、<b class="en say say-w" data-say="were">were</b> を使います。選び方は次のページの表で見ます。</p>
+  </div>
+</section>
+
+<!-- ===== 3 表 ===== -->
+<section id="table">
+  <h2>主語で決まる was と were</h2>
+  <p><b class="en say say-w" data-say="was">was</b> と <b class="en say say-w" data-say="were">were</b> のどちらを使うかは、主語（文の最初に来て「〜は」と言う言葉）で決まります。左の青い枠が主語と意味、右の緑の枠が was・were と意味です。目を右にやると、使う形が分かります。</p>
+  <div class="pronoun">
+    <div class="frame blue"><table>
+      <tr><th>主語</th><th>意味</th></tr>
+      <tr><th colspan="2">1　am・is を使う主語</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="I">I</span><span class="pron">/aɪ/（アイ）</span></td><td>私は</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="he">he</span><span class="pron">/hiː/（ヒー）</span></td><td>彼は</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="she">she</span><span class="pron">/ʃiː/（シー）</span></td><td>彼女は</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="it">it</span><span class="pron">/ɪt/（イット）</span></td><td>それは</td></tr>
+      <tr><th colspan="2">2　are を使う主語</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="you">you</span><span class="pron">/juː/（ユー）</span></td><td>あなたは</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="we">we</span><span class="pron">/wiː/（ウィー）</span></td><td>私たちは</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="they">they</span><span class="pron">/ðeɪ/（ゼイ）</span></td><td>彼らは</td></tr>
+    </table></div>
+    <div class="frame green"><table>
+      <tr><th>be動詞の過去</th><th>意味</th></tr>
+      <tr><th colspan="2">1　am・is の過去は was</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="was">was</span><span class="pron">/wʌz/（ワズ）</span></td><td>〜でした</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="was">was</span><span class="pron">/wʌz/（ワズ）</span></td><td>〜でした</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="was">was</span><span class="pron">/wʌz/（ワズ）</span></td><td>〜でした</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="was">was</span><span class="pron">/wʌz/（ワズ）</span></td><td>〜でした</td></tr>
+      <tr><th colspan="2">2　are の過去は were</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="were">were</span><span class="pron">/wɜːr/（ワー）</span></td><td>〜でした</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="were">were</span><span class="pron">/wɜːr/（ワー）</span></td><td>〜でした</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="were">were</span><span class="pron">/wɜːr/（ワー）</span></td><td>〜でした</td></tr>
+    </table></div>
+  </div>
+  <p>今の文で <b class="en say say-w" data-say="am">am</b> か <b class="en say say-w" data-say="is">is</b> を使う主語は、過去では <b class="en say say-w" data-say="was">was</b> になります。今の文で <b class="en say say-w" data-say="are">are</b> を使う主語は、過去では <b class="en say say-w" data-say="were">were</b> になります。<b class="en say say-w" data-say="you">you</b> は1人のときでも <b class="en say say-w" data-say="were">were</b> です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I am sick today.">I am sick today.</span> 私は今日、病気です。→ <span class="say say-s" data-say="I was sick yesterday.">I was sick yesterday.</span> 私は昨日、病気でした。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You were in Kyoto last week.">You were in Kyoto last week.</span> あなたは先週、京都にいました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Jun was tired then.">Jun was tired then.</span> ジュンはそのとき疲れていました。</p>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> は、場所の言葉の前では「〜にいました」という意味になります。<b class="en say say-w" data-say="in Kyoto">in Kyoto</b>（京都に）、<b class="en say say-w" data-say="outside">outside</b>（外に）の前で使います。</p>
+  </div>
+</section>
+
+<!-- ===== 4 質問 ===== -->
+<section id="question">
+  <h2>質問 <span class="en">Were you busy?</span>（忙しかったですか）</h2>
+  <p>「〜でしたか」「〜にいましたか」と聞くときは、<b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> を文の最初に持ってきます。今の文で <b class="en say say-s" data-say="Are you busy?">Are you busy?</b> と聞くのと同じやり方です。</p>
+  <div class="arrow-diagram">
+    <div class="arrow-row">
+      <div class="box subj say say-w" data-say="You">You</div>
+      <div class="box be say say-w" data-say="were">were</div>
+      <div class="box comp say say-w" data-say="busy">busy</div>
+      <span class="punct">.</span>
+    </div>
+    <div class="arrow-mid" aria-hidden="true">
+      <svg viewBox="0 0 340 58" preserveAspectRatio="none">
+        <defs>
+          <marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" fill="#9e3d5e"></path>
+          </marker>
+        </defs>
+        <path d="M178,2 C178,42 98,32 64,48" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path>
+        <circle cx="178" cy="3" r="4.5" fill="#9e3d5e"></circle>
+      </svg>
+      <span class="lbl"><span class="en">were</span> が前に出ます</span>
+    </div>
+    <div class="arrow-row">
+      <div class="box be say say-w" data-say="Were">Were</div>
+      <div class="box subj say say-w" data-say="you">you</div>
+      <div class="box comp say say-w" data-say="busy">busy</div>
+      <span class="punct">?</span>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="You were busy.">You were busy.</span> あなたは忙しかったです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Were you busy?">Were you busy?</span> あなたは忙しかったですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Were you in Kyoto last week?">Were you in Kyoto last week?</span> あなたは先週、京都にいましたか。</p>
+
+  <h3>答え方</h3>
+  <div class="cards">
+    <div class="card green">
+      <span class="sent say say-s" data-say="Yes, I was.">Yes, I was.</span>
+      はい、いました。／はい、そうでした。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="No, I wasn't.">No, I wasn’t.</span>
+      いいえ、いませんでした。／いいえ、そうではありませんでした。
+    </div>
+  </div>
+  <p>答えるときは、主語と <b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> だけで答えます。後ろの言葉は繰り返しません。聞かれた主語が <b class="en say say-w" data-say="you">you</b> のとき、答える人は <b class="en say say-w" data-say="I">I</b> になるので、<b class="en say say-w" data-say="were">were</b> ではなく <b class="en say say-w" data-say="was">was</b> を使います。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Was he playing soccer then?">Was he playing soccer then?</span> 彼はそのときサッカーをしていましたか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Yes, he was.">Yes, he was.</span> はい、していました。　<span class="say say-s" data-say="No, he wasn't.">No, he wasn’t.</span> いいえ、していませんでした。</p>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="playing">playing</b> は「している」という意味です。この文の作り方は、6ページの過去進行形で説明します。ここでは、<b class="en say say-w" data-say="was">was</b> が前に出て質問になっていることだけ見てください。</p>
+  </div>
+</section>
+
+<!-- ===== 5 否定 ===== -->
+<section id="not">
+  <h2>否定 <span class="en">wasn't</span>（〜ではありませんでした）</h2>
+  <p>「〜ではありませんでした」「〜にいませんでした」と言うときは、<b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> のすぐ後ろに <b class="en say say-w" data-say="not">not</b> を置きます。<b class="en say say-w" data-say="not">not</b> は「〜ではない」という意味の言葉です。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">私は</span></div>
+    <div class="joined">
+      <div class="box be say say-w" data-say="was">was<span class="sub">〜でした</span></div>
+      <div class="box not say say-w" data-say="n't">n’t<span class="sub">〜ではない</span></div>
+    </div>
+    <div class="box comp say say-w" data-say="so busy">so busy.<span class="sub">それほど忙しい</span></div>
+  </div>
+  <p><b class="en say say-w" data-say="wasn't">wasn’t</b> は、<b class="en say say-w" data-say="was not">was not</b> を短くした形です。<b class="en say say-w" data-say="not">not</b> の <b class="en">o</b> の代わりに <b class="en">’</b> を書いて、<b class="en say say-w" data-say="was">was</b> にくっつけます。読み方は「ワズント」です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I wasn't so busy today.">I wasn’t so busy today.</span> 私は今日、それほど忙しくありませんでした。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Jun was not tired then.">Jun was not tired then.</span> ジュンはそのとき疲れていませんでした。</p>
+  <p class="sent-line"><span class="say say-s" data-say="It wasn't strong enough.">It wasn’t strong enough.</span> それは十分に丈夫ではありませんでした。</p>
+
+  <h3><span class="en">not</span> の置き場所</h3>
+  <p><b class="en say say-w" data-say="not">not</b> は、<b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> の後ろ、ほかの言葉の前に置きます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="They">They<span class="sub">彼らは</span></div>
+    <div class="box be say say-w" data-say="were">were<span class="sub">〜でした</span></div>
+    <div class="box not say say-w" data-say="not">not<span class="sub">〜ではない</span></div>
+    <div class="box comp say say-w" data-say="studying">studying.<span class="sub">勉強している</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="They were not studying at that time.">They were not studying at that time.</span> 彼らはそのとき勉強していませんでした。</p>
+  <p><b class="en say say-w" data-say="studying">studying</b> は「勉強している」という意味です。作り方は次のページで説明します。</p>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="were not">were not</b> を短くすると <b class="en say say-w" data-say="weren't">weren’t</b> で、「ワーント」と読みます。<b class="en say say-w" data-say="wasn't">wasn’t</b> と同じで、<b class="en">o</b> の代わりに <b class="en">’</b> を書きます。</p>
+  </div>
+</section>
+
+<!-- ===== 6 過去進行形 ===== -->
+<section id="pastprog">
+  <h2>過去進行形 <span class="en">was・were＋ing</span></h2>
+  <p>Program 8 では、今していることを <b class="en say say-w" data-say="am">am</b>・<b class="en say say-w" data-say="is">is</b>・<b class="en say say-w" data-say="are">are</b>＋<b class="en">ing</b> の形で言いました。これを現在進行形といいました。be動詞を過去の <b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> に変えると、「そのとき〜していました」という意味になります。これを過去進行形といいます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">私は</span></div>
+    <div class="box be say say-w" data-say="was">was<span class="sub">〜でした</span></div>
+    <div class="box comp say say-w" data-say="reading">reading<span class="sub">読んでいる</span></div>
+    <div class="box prep say say-w" data-say="this book">this book.<span class="sub">この本を</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I was reading this book.">I was reading this book.</span> 私はこの本を読んでいました。</p>
+  <div class="cards">
+    <div class="card blue">
+      <b>今していること（現在進行形）</b>
+      <span class="sent say say-s" data-say="I am watching TV now.">I am watching TV now.</span>
+      私は今、テレビを見ています。
+      <span class="sent say say-s" data-say="She is sleeping now.">She is sleeping now.</span>
+      彼女は今、寝ています。
+    </div>
+    <div class="card pink">
+      <b>そのときしていたこと（過去進行形）</b>
+      <span class="sent say say-s" data-say="I was watching TV at eight last night.">I was watching TV at eight last night.</span>
+      私は昨日の夜8時にテレビを見ていました。
+      <span class="sent say say-s" data-say="Grandma Baba was sleeping in her closet.">Grandma Baba was sleeping in her closet.</span>
+      ばばばあちゃんは押し入れの中で寝ていました。
+    </div>
+  </div>
+  <p><b class="en">ing</b> の付け方は、Program 8 と同じです。変わるのは、前の be動詞だけです。<b class="en say say-w" data-say="was">was</b> と <b class="en say say-w" data-say="were">were</b> の選び方も、3ページの表と同じで、主語で決まります。</p>
+
+  <h3>何をしていましたか</h3>
+  <p><b class="en say say-w" data-say="what">what</b>（何を）を最初に置き、<b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> をその後ろに置くと、「何をしていましたか」と聞けます。</p>
+  <div class="diagram">
+    <div class="box prep say say-w" data-say="What">What<span class="sub">何を</span></div>
+    <div class="box be say say-w" data-say="were">were<span class="sub">〜でしたか</span></div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box comp say say-w" data-say="doing">doing?<span class="sub">している</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="What were you doing at nine last night?">What were you doing at nine last night?</span> 昨夜9時に何をしていましたか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was talking with my sister.">I was talking with my sister.</span> 私は姉妹と話していました。</p>
+</section>
+
+<!-- ===== 7 How / Where / 時の言葉 ===== -->
+<section id="how">
+  <h2><span class="en">How was your day?</span></h2>
+  <p><b class="en say say-w" data-say="how">how</b> は「どんな・どのように」という意味の疑問詞です。<b class="en say say-w" data-say="how">how</b> の後ろに <b class="en say say-w" data-say="was">was</b> を置くと、「〜はどんなでしたか」と聞けます。</p>
+  <div class="diagram">
+    <div class="box prep say say-w" data-say="How">How<span class="sub">どんな</span></div>
+    <div class="box be say say-w" data-say="was">was<span class="sub">〜でしたか</span></div>
+    <div class="box subj say say-w" data-say="your day">your day?<span class="sub">あなたの今日は</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="How was your day?">How was your day?</span> 今日はどんな日でしたか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Were you busy?">Were you busy?</span> 忙しかったですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="No. I wasn't so busy today.">No. I wasn’t so busy today.</span> いいえ。今日はそれほど忙しくありませんでした。</p>
+
+  <h3><span class="en">Where were you then?</span></h3>
+  <p><b class="en say say-w" data-say="where">where</b> は「どこに」という意味の疑問詞です。<b class="en say say-w" data-say="where">where</b> の後ろに <b class="en say say-w" data-say="were">were</b> と主語を置くと、「そのときどこにいましたか」と聞けます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Where were you then?">Where were you then?</span> あなたはそのときどこにいましたか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was in Kobe.">I was in Kobe.</span> 私は神戸にいました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was at school last Sunday.">I was at school last Sunday.</span> 私は先週の日曜日に学校にいました。</p>
+
+  <h3>時の言葉</h3>
+  <table>
+    <tr><td class="en-cell"><span class="say say-w" data-say="then">then</span><span class="pron">/ðen/（ゼン）</span></td><td>そのとき</td>
+        <td class="en-cell"><span class="say say-w" data-say="still">still</span><span class="pron">/stɪl/（スティル）</span></td><td>今も・まだ</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="thirty years ago">thirty years ago</span></td><td>30年前に</td>
+        <td class="en-cell"><span class="say say-w" data-say="at nine last night">at nine last night</span></td><td>昨夜9時に</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="at that time">at that time</span></td><td>そのときに</td><td></td><td></td></tr>
+  </table>
+  <p><b class="en say say-w" data-say="still">still</b> は、様子を表す言葉の前に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You were very cute.">You were very cute.</span> あなたはとてもかわいかったですね。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You are still cute.">You are still cute.</span> あなたは今もかわいいです。</p>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="ago">ago</b> は「〜前」という意味で、数字と <b class="en say say-w" data-say="years">years</b>（年）の後ろに置きます。<b class="en say say-w" data-say="thirty years ago">thirty years ago</b> で「30年前」です。Program 9 の <b class="en say say-w" data-say="three days ago">three days ago</b>（3日前）と同じやり方です。</p>
+  </div>
+</section>
+
+<!-- ===== 8 物語の言葉（1） ===== -->
+<section id="story1">
+  <h2>物語の言葉（1）</h2>
+  <p>教科書の物語では、寒い日に動物たちがばばばあちゃんの家に来ます。物語で使う言い方を、かたまりで覚えましょう。</p>
+  <div class="cards">
+    <div class="card pink">
+      <span class="sent say say-s" data-say="What's the matter?">What’s the matter?</span>
+      どうしたの？
+    </div>
+  </div>
+  <p><b class="en say say-s" data-say="What's the matter?">What’s the matter?</b> は、相手の様子がおかしいときに「どうしたの？」と聞く言い方です。<b class="en say say-w" data-say="What's">What’s</b> は <b class="en say say-w" data-say="What is">What is</b> を短くした形です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="What's the matter, my young friends?">What’s the matter, my young friends?</span> どうしたの、私の若い友だち？</p>
+  <div class="diagram">
+    <div class="joined">
+      <div class="box subj say say-w" data-say="We">We<span class="sub">私たちは</span></div>
+      <div class="box be say say-w" data-say="'re">’re<span class="sub">〜です</span></div>
+    </div>
+    <div class="box comp say say-w" data-say="freezing">freezing!<span class="sub">凍えそう</span></div>
+  </div>
+  <p><b class="en say say-w" data-say="freeze">freeze</b> は「凍る」という意味の動詞です。<b class="en say say-s" data-say="We're freezing!">We’re freezing!</b> は「凍えそうだよ！」という意味で、とても寒いときに言います。<b class="en say say-w" data-say="'re">’re</b> は <b class="en say say-w" data-say="are">are</b> を短くした形で、<b class="en say say-w" data-say="We">We</b> にくっつけて書きます。</p>
+  <table>
+    <tr><td class="en-cell"><span class="say say-w" data-say="come into">come into 〜</span></td><td>〜の中に入ってくる</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="follow">follow 〜</span></td><td>〜について行く</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="strong enough">strong enough</span></td><td>十分に丈夫な</td></tr>
+  </table>
+  <p><b class="en say say-w" data-say="into">into</b> は「〜の中へ」という意味の前置詞です。場所の言葉の前に置きます。<b class="en say say-w" data-say="enough">enough</b> は「十分に」という意味で、様子を表す言葉の後ろに置きます。<b class="en say say-w" data-say="strong enough">strong enough</b> で「十分に丈夫」です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Then a cat and a dog came into her house.">Then a cat and a dog came into her house.</span> そのとき、ネコとイヌが彼女の家に入ってきました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="All the animals followed her and jumped together.">All the animals followed her and jumped together.</span> 動物たちはみんな彼女について行き、一緒に跳びました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="The bed broke with a terrible sound.">The bed broke with a terrible sound.</span> ベッドはすごい音を立てて壊れました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="It wasn't strong enough.">It wasn’t strong enough.</span> それは十分に丈夫ではありませんでした。</p>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="came">came</b> は <b class="en say say-w" data-say="come">come</b> の過去の形、<b class="en say say-w" data-say="followed">followed</b> は <b class="en say say-w" data-say="follow">follow</b> に <b class="en">ed</b> を付けた過去の形、<b class="en say say-w" data-say="broke">broke</b> は <b class="en say say-w" data-say="break">break</b>（壊れる）の過去の形です。</p>
+  </div>
+</section>
+
+<!-- ===== 9 物語の言葉（2） ===== -->
+<section id="story2">
+  <h2>物語の言葉（2）</h2>
+  <p>壊れたベッドはそりになり、動物たちは丘を下って、また上ります。</p>
+  <table>
+    <tr><td class="en-cell"><span class="say say-w" data-say="hold on to">hold on to 〜</span></td><td>〜につかまる</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="go down the hill">go down the hill</span></td><td>丘を下る</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="go up the hill">go up the hill</span></td><td>丘を上る</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="finally">finally</span><span class="pron">/ˈfaɪnəli/（ファイナリー）</span></td><td>ついに</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="warm yourselves">warm yourselves</span></td><td>体を温める</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="fluffy">fluffy</span><span class="pron">/ˈflʌfi/（フラフィー）</span></td><td>ふわふわした</td></tr>
+  </table>
+  <p><b class="en say say-w" data-say="down">down</b> は「下へ」、<b class="en say say-w" data-say="up">up</b> は「上へ」という意味の前置詞です。<b class="en say say-w" data-say="go down the hill">go down the hill</b> で「丘を下る」、<b class="en say say-w" data-say="go up the hill">go up the hill</b> で「丘を上る」です。<b class="en say say-w" data-say="finally">finally</b> は「ついに」という意味で、文の最初に置くことが多い言葉です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Everyone, hold on to the sleigh.">Everyone, hold on to the sleigh.</span> みなさん、そりにつかまってください。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Now, let's go down the hill.">Now, let’s go down the hill.</span> さあ、丘を下りましょう。</p>
+  <p class="sent-line"><span class="say say-s" data-say="All the animals pulled the sleigh up the hill.">All the animals pulled the sleigh up the hill.</span> 動物たちはみんなでそりを引いて丘を上りました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Finally they reached Grandma Baba's house.">Finally they reached Grandma Baba’s house.</span> ついに彼らはばばばあちゃんの家に着きました。</p>
+  <h3><span class="en say say-w" data-say="warm yourselves">warm yourselves</span></h3>
+  <p><b class="en say say-w" data-say="warm">warm</b> は、ここでは「温める」という意味の動詞です。<b class="en say say-w" data-say="yourselves">yourselves</b> は「あなたたち自身を」という意味です。2つ合わせて「体を温める」という意味になります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You can warm yourselves this way.">You can warm yourselves this way.</span> このようにすれば、体を温めることができます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Grandma Baba was sleeping in her closet on the warm and fluffy quilts.">Grandma Baba was sleeping in her closet on the warm and fluffy quilts.</span> ばばばあちゃんは、押し入れの中で暖かくてふわふわした布団の上で寝ていました。</p>
+  <div class="note cream">
+    <p>この文の <b class="en say say-w" data-say="warm">warm</b> は「暖かい」という意味の形容詞です。同じ言葉でも、文の中の仕事で意味が変わります。<b class="en say say-w" data-say="fluffy">fluffy</b> は「ふわふわした」という意味の形容詞です。</p>
+  </div>
+</section>
+
+<!-- ===== 10 新しい言葉 ===== -->
+<section id="words">
+  <h2>新しい言葉の一覧</h2>
+  <h3>様子を表す言葉（品詞は形容詞です）</h3>
+  <table>
+    <tr><td class="en-cell"><span class="say say-w" data-say="busy">busy</span></td><td>忙しい</td><td class="en-cell"><span class="say say-w" data-say="cute">cute</span></td><td>かわいい</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="sleepy">sleepy</span></td><td>眠い・眠そうな</td><td class="en-cell"><span class="say say-w" data-say="tired">tired</span></td><td>疲れた</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="sick">sick</span></td><td>病気の</td><td class="en-cell"><span class="say say-w" data-say="delicious">delicious</span></td><td>おいしい</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="awesome">awesome</span></td><td>すごい</td><td class="en-cell"><span class="say say-w" data-say="snowy">snowy</span></td><td>雪の降る</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="cold">cold</span></td><td>寒い・冷たい</td><td class="en-cell"><span class="say say-w" data-say="hot">hot</span></td><td>暑い・熱い</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="strong">strong</span></td><td>丈夫な・強い</td><td class="en-cell"><span class="say say-w" data-say="terrible">terrible</span></td><td>すごい・ひどい</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="warm">warm</span></td><td>暖かい</td><td class="en-cell"><span class="say say-w" data-say="fluffy">fluffy</span></td><td>ふわふわした</td></tr>
+  </table>
+  <h3>もの・場所の言葉（品詞は名詞です）</h3>
+  <table>
+    <tr><td class="en-cell"><span class="say say-w" data-say="student">student</span></td><td>学生</td><td class="en-cell"><span class="say say-w" data-say="picture book">picture book</span></td><td>絵本</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="station">station</span></td><td>駅</td><td class="en-cell"><span class="say say-w" data-say="theater">theater</span></td><td>劇場</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="bedroom">bedroom</span></td><td>寝室</td><td class="en-cell"><span class="say say-w" data-say="bed">bed</span></td><td>ベッド</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="sleigh">sleigh</span></td><td>そり</td><td class="en-cell"><span class="say say-w" data-say="hill">hill</span></td><td>丘</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="slope">slope</span></td><td>斜面</td><td class="en-cell"><span class="say say-w" data-say="closet">closet</span></td><td>押し入れ</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="quilt">quilt</span></td><td>布団・キルト</td><td class="en-cell"><span class="say say-w" data-say="fox">fox</span></td><td>キツネ</td></tr>
+  </table>
+  <h3>動きの言葉（品詞は動詞です）</h3>
+  <table>
+    <tr><td class="en-cell"><span class="say say-w" data-say="follow">follow</span></td><td>〜について行く</td><td class="en-cell"><span class="say say-w" data-say="jump">jump</span></td><td>跳ぶ</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="break">break</span> → <span class="say say-w" data-say="broke">broke</span></td><td>壊れる・〜を壊す</td><td class="en-cell"><span class="say say-w" data-say="cut">cut</span></td><td>〜を切る</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="pull">pull</span></td><td>〜を引く</td><td class="en-cell"><span class="say say-w" data-say="reach">reach</span></td><td>〜に着く</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="sleep">sleep</span></td><td>寝る</td><td class="en-cell"><span class="say say-w" data-say="knit">knit</span></td><td>〜を編む</td></tr>
+  </table>
+  <div class="note cream">
+    <h3>読み方に注意する言葉</h3>
+    <p><b class="en say say-w" data-say="theater">theater</b> /ˈθiːətər/（シアター）　<b class="en say say-w" data-say="sleigh">sleigh</b> /sleɪ/（スレイ）<br>
+    <b class="en say say-w" data-say="closet">closet</b> /ˈklɑːzɪt/（クローゼット）<br>
+    <b class="en say say-w" data-say="quilt">quilt</b> /kwɪlt/（クイルト）　<b class="en say say-w" data-say="awesome">awesome</b> /ˈɔːsəm/（オーサム）<br>
+    <b class="en say say-w" data-say="terrible">terrible</b> /ˈterəbəl/（テラブル）<br>
+    <b class="en say say-w" data-say="knit">knit</b> /nɪt/（ニット）は、最初の <b class="en">k</b> を読みません。　<b class="en say say-w" data-say="tired">tired</b> /taɪərd/（タイアード）</p>
+  </div>
+</section>
+
+<!-- ===== 11 練習 ===== -->
+<section id="practice">
+  <h2>練習</h2>
+  <p>空欄に合う言葉を書きましょう。答えは下にあります。</p>
+  <p class="q"><span class="num">1</span><span><span class="en">I <span class="blank"></span> a student thirty years ago.</span><br>私は30年前、学生でした。</span></p>
+  <p class="q"><span class="num">2</span><span><span class="en">You <span class="blank"></span> very cute.</span><br>あなたはとてもかわいかったですね。</span></p>
+  <p class="q"><span class="num">3</span><span><span class="en">It <span class="blank"></span> delicious.</span><br>それはおいしかったです。</span></p>
+  <p class="q"><span class="num">4</span><span><span class="en"><span class="blank"></span> you busy?</span><br>あなたは忙しかったですか。</span></p>
+  <p class="q"><span class="num">5</span><span><span class="en">Yes, I <span class="blank"></span>.</span><br>はい、忙しかったです。</span></p>
+  <p class="q"><span class="num">6</span><span><span class="en">No, I <span class="blank"></span>.</span><br>いいえ、忙しくありませんでした。</span></p>
+  <p class="q"><span class="num">7</span><span><span class="en">I <span class="blank"></span> reading this book.</span><br>私はこの本を読んでいました。</span></p>
+  <p class="q"><span class="num">8</span><span><span class="en">What <span class="blank"></span> you doing at nine last night?</span><br>昨夜9時に何をしていましたか。</span></p>
+  <p class="q"><span class="num">9</span><span><span class="en">They were <span class="blank"></span> studying at that time.</span><br>彼らはそのとき勉強していませんでした。</span></p>
+  <p class="q"><span class="num">10</span><span><span class="en">Was he <span class="blank"></span> soccer then?</span><br>彼はそのときサッカーをしていましたか。</span></p>
+  <details class="answer">
+    <summary>答えを見る</summary>
+    <div class="ans en">
+      1. <span class="say say-w" data-say="was">was</span>　2. <span class="say say-w" data-say="were">were</span>　3. <span class="say say-w" data-say="was">was</span>　4. <span class="say say-w" data-say="Were">Were</span>　5. <span class="say say-w" data-say="was">was</span><br>
+      6. <span class="say say-w" data-say="wasn't">wasn’t</span>　7. <span class="say say-w" data-say="was">was</span>　8. <span class="say say-w" data-say="were">were</span>　9. <span class="say say-w" data-say="not">not</span>　10. <span class="say say-w" data-say="playing">playing</span>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 12 型・チェック ===== -->
+<section id="template">
+  <h2>昨日の夜していたことを話そう</h2>
+  <p>この型に当てはめると、昨日の夜していたことを話せます。時刻や、していたことを変えて、自分の文にしてみましょう。</p>
+  <div class="template">
+    <p><span class="say say-s" data-say="What were you doing at nine last night?">What were you doing at nine last night?</span></p>
+    <p><span class="say say-s" data-say="I was">I was</span> <span class="blank"></span> <span class="en">at nine last night.</span></p>
+    <p><span class="say say-s" data-say="I was">I was</span> <span class="blank"></span> <span class="en">then.</span></p>
+  </div>
+  <p>空欄には、<b class="en">ing</b> の形を入れます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was reading this book at nine last night.">I was reading this book at nine last night.</span> 私は昨夜9時にこの本を読んでいました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was watching TV at eight last night.">I was watching TV at eight last night.</span> 私は昨日の夜8時にテレビを見ていました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was talking with my sister at nine last night.">I was talking with my sister at nine last night.</span> 私は昨夜9時に姉妹と話していました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was studying then.">I was studying then.</span> 私はそのとき勉強していました。</p>
+  <p>前の様子も、同じように言えます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I was tired yesterday.">I was tired yesterday.</span> 私は昨日、疲れていました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I wasn't so busy yesterday.">I wasn’t so busy yesterday.</span> 私は昨日、それほど忙しくありませんでした。</p>
+  <p class="sent-line"><span class="say say-s" data-say="How was your day?">How was your day?</span> 今日はどんな日でしたか。</p>
+
+  <h3>チェックリスト</h3>
+  <ul class="check">
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> で「〜でした」「〜にいました」と言える</span></li>
+    <li><span class="sq"></span><span>主語を見て、<b class="en say say-w" data-say="was">was</b> と <b class="en say say-w" data-say="were">were</b> を選べる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Were you busy?">Were you busy?</b> と聞いて、<b class="en say say-s" data-say="Yes, I was.">Yes, I was.</b> / <b class="en say say-s" data-say="No, I wasn't.">No, I wasn’t.</b> と答えられる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="not">not</b> を <b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b> の後ろに置いて、<b class="en say say-w" data-say="wasn't">wasn’t</b> と言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="was">was</b>・<b class="en say say-w" data-say="were">were</b>＋<b class="en">ing</b> で「そのとき〜していました」と言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="What were you doing at nine last night?">What were you doing at nine last night?</b> と聞ける</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="How was your day?">How was your day?</b> / <b class="en say say-s" data-say="Where were you then?">Where were you then?</b> と聞ける</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="then">then</b>・<b class="en say say-w" data-say="still">still</b>・<b class="en say say-w" data-say="thirty years ago">thirty years ago</b> が使える</span></li>
+    <li><span class="sq"></span><span>物語の言葉 <b class="en say say-s" data-say="What's the matter?">What’s the matter?</b> / <b class="en say say-w" data-say="hold on to">hold on to 〜</b> などが分かる</span></li>
+    <li><span class="sq"></span><span>昨日の夜していたことを、型を使って話せる</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Program 10 説明書（教科書 p.124〜134）</span>
+  <span>ver1</span>
+</footer>
+</main>
+<script>
+(function () {
+  var AUDIO = {"I was a student thirty years ago.": "a2079-i-was-a-student-thirty-years-ago.mp3", "I was reading this book.": "a2095-i-was-reading-this-book.mp3", "Were you busy?": "a2088-were-you-busy.mp3", "What were you doing?": "a2094-what-were-you-doing.mp3", "was": "a1686-was.mp3", "were": "a2081-were.mp3", "be": "a1115-be.mp3", "am": "a011-am.mp3", "is": "a532-is.mp3", "are": "a015-are.mp3", "I": "a010-i.mp3", "You were very cute.": "a2082-you-were-very-cute.mp3", "It was delicious.": "a2109-it-was-delicious.mp3", "All her friends were outside.": "a2154-all-her-friends-were-outside.mp3", "student": "a033-student.mp3", "delicious": "a435-delicious.mp3", "outside": "a2153-outside.mp3", "he": "a709-he.mp3", "she": "a613-she.mp3", "it": "a636-it.mp3", "you": "a014-you.mp3", "we": "a625-we.mp3", "they": "a593-they.mp3", "I am sick today.": "a2260-i-am-sick-today.mp3", "I was sick yesterday.": "a2261-i-was-sick-yesterday.mp3", "You were in Kyoto last week.": "a2265-you-were-in-kyoto-last-week.mp3", "Jun was tired then.": "a2262-jun-was-tired-then.mp3", "You": "a014-you.mp3", "busy": "a2087-busy.mp3", "Were": "a2081-were.mp3", "Were you in Kyoto last week?": "a2266-were-you-in-kyoto-last-week.mp3", "Yes, I was.": "a2267-yes-i-was.mp3", "No, I wasn't.": "a2468-no-i-wasnt.mp3", "Was he playing soccer then?": "a2273-was-he-playing-soccer-then.mp3", "Yes, he was.": "a2274-yes-he-was.mp3", "No, he wasn't.": "a2275-no-he-wasnt.mp3", "playing": "a1744-playing.mp3", "not": "a008-not.mp3", "wasn't": "a2089-wasnt.mp3", "I wasn't so busy today.": "a2091-i-wasnt-so-busy-today.mp3", "Jun was not tired then.": "a2263-jun-was-not-tired-then.mp3", "It wasn't strong enough.": "a2185-it-wasnt-strong-enough.mp3", "They": "a593-they.mp3", "studying": "a1702-studying.mp3", "They were not studying at that time.": "a2272-they-were-not-studying-at-that-time.mp3", "reading": "a1748-reading.mp3", "I am watching TV now.": "a2269-i-am-watching-tv-now.mp3", "I was watching TV at eight last night.": "a2271-i-was-watching-tv-at-eight-last-night.mp3", "Grandma Baba was sleeping in her closet.": "a2259-grandma-baba-was-sleeping-in-her-closet.mp3", "what": "a430-what.mp3", "What": "a430-what.mp3", "doing": "a1706-doing.mp3", "What were you doing at nine last night?": "a2139-what-were-you-doing-at-nine-last-night.mp3", "I was talking with my sister.": "a2140-i-was-talking-with-my-sister.mp3", "how": "a314-how.mp3", "How": "a314-how.mp3", "How was your day?": "a2086-how-was-your-day.mp3", "where": "a022-where.mp3", "Where were you then?": "a2122-where-were-you-then.mp3", "I was in Kobe.": "a2124-i-was-in-kobe.mp3", "I was at school last Sunday.": "a2121-i-was-at-school-last-sunday.mp3", "then": "a423-then.mp3", "still": "a1708-still.mp3", "You are still cute.": "a2085-you-are-still-cute.mp3", "ago": "a1904-ago.mp3", "years": "a027-years.mp3", "What's": "a1167-whats.mp3", "What's the matter, my young friends?": "a2158-whats-the-matter-my-young-friends.mp3", "We": "a625-we.mp3", "freezing": "a2159-freezing.mp3", "freeze": "a856-freeze.mp3", "We're freezing!": "a2160-were-freezing.mp3", "follow": "a2239-follow.mp3", "into": "a1944-into.mp3", "enough": "a2184-enough.mp3", "Then a cat and a dog came into her house.": "a2155-then-a-cat-and-a-dog-came-into-her-house.mp3", "All the animals followed her and jumped together.": "a2178-all-the-animals-followed-her-and-jumped-together.mp3", "The bed broke with a terrible sound.": "a2183-the-bed-broke-with-a-terrible-sound.mp3", "came": "a2069-came.mp3", "come": "a1299-come.mp3", "followed": "a2176-followed.mp3", "broke": "a2180-broke.mp3", "break": "a305-break.mp3", "finally": "a2226-finally.mp3", "fluffy": "a2243-fluffy.mp3", "down": "a1453-down.mp3", "up": "a932-up.mp3", "Everyone, hold on to the sleigh.": "a2205-everyone-hold-on-to-the-sleigh.mp3", "Now, let's go down the hill.": "a2203-now-lets-go-down-the-hill.mp3", "All the animals pulled the sleigh up the hill.": "a2225-all-the-animals-pulled-the-sleigh-up-the-hill.mp3", "Finally they reached Grandma Baba's house.": "a2229-finally-they-reached-grandma-babas-house.mp3", "warm": "a2234-warm.mp3", "yourselves": "a2235-yourselves.mp3", "You can warm yourselves this way.": "a2236-you-can-warm-yourselves-this-way.mp3", "Grandma Baba was sleeping in her closet on the warm and fluffy quilts.": "a2245-grandma-baba-was-sleeping-in-her-closet-on-the-warm-and-fluf.mp3", "cute": "a594-cute.mp3", "sleepy": "a2101-sleepy.mp3", "tired": "a2103-tired.mp3", "sick": "a981-sick.mp3", "awesome": "a2110-awesome.mp3", "snowy": "a2148-snowy.mp3", "cold": "a1948-cold.mp3", "hot": "a732-hot.mp3", "strong": "a1188-strong.mp3", "terrible": "a2181-terrible.mp3", "station": "a1492-station.mp3", "theater": "a2126-theater.mp3", "bedroom": "a2166-bedroom.mp3", "bed": "a2171-bed.mp3", "sleigh": "a2199-sleigh.mp3", "hill": "a2202-hill.mp3", "slope": "a2207-slope.mp3", "closet": "a2242-closet.mp3", "fox": "a747-fox.mp3", "jump": "a565-jump.mp3", "cut": "a2193-cut.mp3", "pull": "a2217-pull.mp3", "sleep": "a2496-sleep.mp3", "I was talking with my sister at nine last night.": "a2141-i-was-talking-with-my-sister-at-nine-last-night.mp3"};
+  var BASE = "https://sophie-mm.github.io/my-voice-english-trial/audio/";
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  var current = null, player = null;
+  function stop() {
+    if (player) { player.pause(); player = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (current) current.classList.remove('playing');
+    current = null;
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    stop();
+    current = el;
+    el.classList.add('playing');
+    var done = function () { el.classList.remove('playing'); if (current === el) current = null; };
+    var file = AUDIO[text];
+    if (file) {
+      player = new Audio(BASE + file);
+      player.onended = player.onerror = done;
+      var p = player.play();
+      if (p && p.catch) p.catch(done);
+      return;
+    }
+    if (!window.speechSynthesis) { done(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = done;
+    speechSynthesis.speak(u);
+  });
+})();
+</script>
+</body>
+</html>
