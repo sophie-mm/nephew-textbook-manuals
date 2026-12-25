@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 2</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px;
+    line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en, .en-b { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 {
+    color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px;
+    padding-bottom: 8px; border-bottom: 4px solid #f2b6c4;
+  }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+
+  /* ---- 音声マーク ---- */
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  /* 単語：マークなし。単語そのものを押すと鳴る */
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  /* 文：マークは文頭 */
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+
+  /* ---- 表紙 ---- */
+  .paw { font-size: 44px; line-height: 1; color: #f2a0b5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  .badge.rose { background: #9e3d5e; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+
+  /* ---- カード・箱 ---- */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .card.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .note.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .note h3 { margin-top: 0; }
+  .small { color: #6b7a85; font-size: 16px; }
+
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 4px 2px; margin-right: 18px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff;
+    font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none;
+  }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+
+  /* ---- 文の組み立て図の箱 ---- */
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box {
+    border: 2.5px solid; border-radius: 14px; padding: 8px 20px;
+    font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; min-height: 58px;
+  }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; }
+  .box.subj { background: #d9ecfa; border-color: #7fb3d9; }
+  .box.verb   { background: #fde3ea; border-color: #e88aa5; }
+  .box.comp { background: #e2f2d8; border-color: #8fbf6f; }
+  .box.not  { background: #fdf0c2; border-color: #e3c15e; }
+  .box.prep { background: #e9e2f7; border-color: #b39ddb; }
+  .box.say-w { margin: 0; }
+  .op { align-self: center; font-size: 24px; font-weight: 700; color: #9e3d5e; }
+  .punct { align-self: center; font-size: 26px; font-weight: 700; }
+  .sent-line { font-size: 21px; margin: 6px 0 18px; }
+  .sent-line .say-s { color: #174a66; font-weight: 700; }
+
+  /* かたまりの外枠（I'm good at / I'm a fan of） */
+  .chunk-row { display: flex; align-items: center; flex-wrap: wrap; margin: 18px 0 4px; }
+  .chunk-row .i-box { border-radius: 14px 0 0 14px; padding-right: 6px; position: relative; z-index: 1; }
+  .chunk {
+    border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 12px;
+    display: flex; gap: 10px; align-items: stretch; margin-left: -16px;
+  }
+  .chunk .box.m-box { border-radius: 0 14px 14px 0; padding-left: 8px; }
+  .chunk-row .after { margin-left: 12px; }
+  .chunk-label { color: #9e3d5e; font-weight: 700; margin: 2px 0 10px 56px; }
+
+  /* 質問の矢印図 */
+  .arrow-diagram { max-width: 400px; margin: 18px 0 8px; }
+  .arrow-row { display: grid; grid-template-columns: 1.15fr 0.95fr 1.15fr auto; gap: 10px; align-items: stretch; }
+  .arrow-row .box { padding: 8px 6px; }
+  .arrow-mid { position: relative; height: 66px; }
+  .arrow-mid svg { position: absolute; inset: 0; width: calc(100% - 34px); height: 100%; overflow: visible; }
+  .arrow-mid .lbl { position: absolute; left: 57%; top: 26px; color: #9e3d5e; font-weight: 700; white-space: nowrap; }
+
+  /* ---- 表 ---- */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+  .note table th, .note table td { border-color: #d8e4ec; }
+  .note.pink table th { background: #e8f2f8; }
+  .note.pink table td { background: #fff7f9; }
+
+  /* ---- 練習・発表・チェック ---- */
+  .q { display: flex; align-items: baseline; gap: 4px; margin: 0 0 14px; font-size: 20px; }
+  .q .num { align-self: center; }
+  .blank { display: inline-block; min-width: 74px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  .blank.long { min-width: 190px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 18px 22px 10px; font-size: 24px; line-height: 2.0; color: #174a66; font-weight: 700; }
+  .template .blank { min-width: 200px; }
+  .steps p { display: flex; align-items: baseline; margin-bottom: 12px; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .box { font-size: 21px; padding: 7px 13px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk { padding: 10px 8px; gap: 7px; }
+    .chunk-row .after { margin-left: 8px; }
+    .chunk-label { margin-left: 40px; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .template { font-size: 20px; padding: 14px 16px 8px; }
+    .template .blank { min-width: 130px; }
+    .blank.long { min-width: 140px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow-mid .lbl { left: 54%; font-size: 16px; }
+  }
+
+  .box.empty { background:#fff8e6; border-color:#e3c15e; border-style:dashed; min-width:92px; }
+  .joined{display:flex;align-items:stretch}
+  .joined .box:first-child{border-radius:14px 0 0 14px;border-right:none;padding-right:2px}
+  .joined .box:last-child{border-radius:0 14px 14px 0;padding-left:2px}
+  .chunk{border:3.5px solid #9e3d5e;border-radius:22px;padding:12px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .chunk-label{color:#9e3d5e;font-weight:700;margin:2px 0 10px 8px}
+  .arrow-diagram{max-width:560px}
+  .arrow-row.top{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+  .arrow-row.bottom{display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr;gap:10px}
+  .tiny-note{text-align:right;color:#b9c4cc;font-size:12px;margin:26px 0 0}
+  .verbs{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:16px 0 20px}
+  .verb{display:flex;align-items:center;gap:14px;background:#eef6fa;border:1.5px solid #c8dde8;border-radius:999px;padding:6px 18px;font-size:16.5px;line-height:1.55}
+  .verb b{color:#174a66;font-size:19px;min-width:64px;font-family:"Liberation Sans",Arial,sans-serif}
+  .pronoun{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 20px;align-items:stretch}
+  .pronoun .frame{border:3px solid;border-radius:16px;overflow:hidden}
+  .pronoun .frame.blue{border-color:#5b8db8}.pronoun .frame.green{border-color:#6fa653}
+  .pronoun table{margin:0;height:100%}
+  .pronoun th,.pronoun td{text-align:center}
+  .pronoun .frame.blue th{background:#d9ecfa}.pronoun .frame.blue td{background:#f2f8fc}
+  .pronoun .frame.green th{background:#e2f2d8}.pronoun .frame.green td{background:#f4faf0;border-color:#c4dcb8}
+  .pronoun td.en-cell{font-size:21px;line-height:1.35}
+  .pron{display:block;font-size:13.5px;font-weight:400;color:#6b7a85;font-family:"Liberation Sans",Arial,sans-serif}
+  @media (max-width:640px){
+    .verbs{grid-template-columns:1fr}
+    .pronoun{gap:8px}.pronoun table{font-size:15px}.pronoun td.en-cell{font-size:18px}
+    .pronoun th,.pronoun td{padding:6px 4px}.pron{font-size:11.5px}
+    .box.empty{min-width:64px}.chunk{padding:10px 8px;gap:7px}
+  }
+</style>
+</head>
+<body>
+<main>
+<!-- ===== 表紙 ===== -->
+<header>
+  <div class="paw"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges"><span class="badge navy">教科書 p.30〜36</span><span class="badge pink">ver13</span></div>
+  <h1>Program 2 説明書<br>すること・好きなことを言ってみよう</h1>
+  <p class="lead">「テニスをします。」「本を読みます。」「犬を飼っています。」<br>この Program では、以下のような文が理解でき、自分のすることや好きなことを英語で言ったり、相手に聞いたりできるようになります。</p>
+  <div class="cards">
+    <div class="card pink"><span class="sent say say-s" data-say="I play tennis.">I play tennis.</span>私はテニスをします。</div>
+    <div class="card pink"><span class="sent say say-s" data-say="I like music.">I like music.</span>私は音楽が好きです。</div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc"><h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／動きの言葉</a>
+    <a href="#verbs"><b>3</b>動きの言葉の一覧</a>
+    <a href="#dont"><b>4</b>「〜しません」</a>
+    <a href="#question"><b>5</b>質問の作り方</a>
+    <a href="#when"><b>6</b>When（いつ）</a>
+    <a href="#howmany"><b>7</b>How many（いくつ）</a>
+    <a href="#have"><b>8</b>持っている・好きなこと</a>
+    <a href="#imperative"><b>9</b>命令文と決まり文句</a>
+    <a href="#practice"><b>10</b>練習</a>
+    <a href="#write"><b>11</b>自分のことを書こう／チェックリスト</a>
+    <a href="#appendix"><b>12〜13</b>付録：What 〜系の疑問文</a>
+  </nav>
+</header>
+
+<!-- ===== 2 地図・動きの言葉 ===== -->
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">すること</span><span class="sent say say-s" data-say="I play tennis.">I play tennis.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">しないこと</span><span class="sent say say-s" data-say="I don't play tennis.">I don’t play tennis.</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">質問する</span><span class="sent say say-s" data-say="Do you play tennis?">Do you play tennis?</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">いつするか聞く</span><span class="sent say say-s" data-say="When do you play baseball?">When do you play baseball?</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">数を聞く</span><span class="sent say say-s" data-say="How many pencils do you see?">How many pencils do you see?</span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">命令する</span><span class="sent say say-s" data-say="Clean your room.">Clean your room.</span></div>
+  </div>
+  <h2 style="margin-top:44px">動きの言葉</h2>
+  <p>まず言葉の説明です。「一般動詞」とは、<b class="en say say-w" data-say="play">play</b>（する）や <b class="en say say-w" data-say="read">read</b>（読む）のように、動きや気持ちを表す言葉のことです。この説明書では「動きの言葉」と呼びます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">だれが（私は）</span></div>
+    <div class="box verb say say-w" data-say="play">play<span class="sub">動き（します）</span></div>
+    <div class="box comp say say-w" data-say="tennis">tennis.<span class="sub">なに（テニスを）</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I play tennis.">I play tennis.</span> 私はテニスをします。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="You">You<span class="sub">だれが（あなたは）</span></div>
+    <div class="box verb say say-w" data-say="play">play<span class="sub">動き（します）</span></div>
+    <div class="box comp say say-w" data-say="tennis">tennis.<span class="sub">なに（テニスを）</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="You play tennis.">You play tennis.</span> あなたはテニスをします。</p>
+  <div class="note cream"><p><b>Program 1 との違い</b>：<b class="en say say-w" data-say="am">am</b> や <b class="en say say-w" data-say="are">are</b> は「〜です」という意味をつなぐ言葉でした。<b class="en say say-w" data-say="play">play</b>、<b class="en say say-w" data-say="like">like</b>（好き）、<b class="en say say-w" data-say="have">have</b>（持っている）、<b class="en say say-w" data-say="read">read</b>（読む）などは、それ自体が動きや気持ちを表します。だから文は「だれが＋動き＋なに」の順になります。</p></div>
+</section>
+
+<!-- ===== 3 一覧 ===== -->
+<section id="verbs">
+  <h2>動きの言葉の一覧</h2>
+  <p>この Program に出てくる動きの言葉です。文の中で使うときは、「だれが」のすぐ後ろに置きます。〜のところに、文の「なに」が入ります。</p>
+  <div class="verbs">
+    <div class="verb"><b class="say say-w" data-say="have">have</b>〜を持っている・〜を飼っている</div>
+    <div class="verb"><b class="say say-w" data-say="like">like</b>〜が好き</div>
+    <div class="verb"><b class="say say-w" data-say="play">play</b>〜をする（スポーツなど）</div>
+    <div class="verb"><b class="say say-w" data-say="walk">walk</b>歩く・（犬の）散歩をする</div>
+    <div class="verb"><b class="say say-w" data-say="grow">grow</b>〜を育てる</div>
+    <div class="verb"><b class="say say-w" data-say="ride">ride</b>〜に乗る</div>
+    <div class="verb"><b class="say say-w" data-say="read">read</b>〜を読む</div>
+    <div class="verb"><b class="say say-w" data-say="cook">cook</b>〜を料理する・料理する</div>
+    <div class="verb"><b class="say say-w" data-say="make">make</b>〜を作る</div>
+    <div class="verb"><b class="say say-w" data-say="clean">clean</b>〜を掃除する</div>
+    <div class="verb"><b class="say say-w" data-say="watch">watch</b>〜を見る</div>
+    <div class="verb"><b class="say say-w" data-say="study">study</b>〜を勉強する・勉強する</div>
+    <div class="verb"><b class="say say-w" data-say="draw">draw</b>〜を描く</div>
+    <div class="verb"><b class="say say-w" data-say="see">see</b>〜が見える・〜を見る</div>
+    <div class="verb"><b class="say say-w" data-say="sing">sing</b>〜を歌う・歌う</div>
+    <div class="verb"><b class="say say-w" data-say="speak">speak</b>〜を話す</div>
+    <div class="verb"><b class="say say-w" data-say="write">write</b>〜を書く</div>
+    <div class="verb"><b class="say say-w" data-say="wash">wash</b>〜を洗う</div>
+    <div class="verb"><b class="say say-w" data-say="drink">drink</b>〜を飲む</div>
+    <div class="verb"><b class="say say-w" data-say="eat">eat</b>〜を食べる</div>
+    <div class="verb"><b class="say say-w" data-say="open">open</b>〜を開ける</div>
+    <div class="verb"><b class="say say-w" data-say="close">close</b>〜を閉める</div>
+    <div class="verb"><b class="say say-w" data-say="take">take</b>（お風呂に）入る</div>
+    <div class="verb"><b class="say say-w" data-say="touch">touch</b>〜にさわる</div>
+    <div class="verb"><b class="say say-w" data-say="use">use</b>〜を使う</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I read books.">I read books.</span> 私は本を読みます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I cook dinner every weekend.">I cook dinner every weekend.</span> 私は毎週末、夕食を作ります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I draw pictures every day.">I draw pictures every day.</span> 私は毎日絵を描きます。</p>
+  <div class="note green"><p><b class="en say say-w" data-say="every day">every day</b> は「毎日」、<b class="en say say-w" data-say="every weekend">every weekend</b> は「毎週末」という意味です。文の最後に置きます。<b class="en say say-w" data-say="every">every</b> の後ろは、単数形になります（<b class="en say say-w" data-say="every month">every month</b>＝毎月）。単数形・複数形は、この説明書の7章「How many（いくつ）」で習います。</p></div>
+  <div class="note cream">
+    <h3>自動詞と他動詞</h3>
+    <p>名前は難しく見えますが、覚えるのは「対象がいるかどうか」だけです。</p>
+    <p>主語と動詞で文が完結する動詞を<b>自動詞</b>、動詞の後ろに対象を書くことができる（書く必要がある）動詞を<b>他動詞</b>と呼びます。</p>
+    <p>自動詞の例：<b class="en say say-s" data-say="I walk every day.">I walk every day.</b>（私は毎日歩きます）← 主語＋動詞で文ができています。</p>
+    <p>他動詞の例：<b class="en say say-s" data-say="I read books.">I read books.</b>（私は本を読みます）← <b class="en say say-w" data-say="read">read</b> の後ろに対象 <b class="en say say-w" data-say="books">books</b> があります。</p>
+    <p><b class="en say say-w" data-say="cook">cook</b> のように、両方の使い方ができる動詞もあります。（<b class="en say say-s" data-say="I cook dinner.">I cook dinner.</b> / <b class="en say say-s" data-say="I don't cook.">I don’t cook.</b>）</p>
+  </div>
+</section>
+
+<!-- ===== 4 don't ===== -->
+<section id="dont">
+  <h2>「〜しません」</h2>
+  <p>「〜しません」と言いたいときは、動きの言葉の前に <b class="en say say-w" data-say="don't">don’t</b> を入れます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I</div>
+    <div class="joined say" data-say="don't"><div class="box not">don</div><div class="box not">’t</div></div>
+    <div class="box verb say say-w" data-say="play">play</div>
+    <div class="box comp say say-w" data-say="tennis">tennis.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I don't play tennis.">I don’t play tennis.</span> 私はテニスをしません。</p>
+  <p><b class="en say say-w" data-say="don't">don’t</b> は <b class="en say say-w" data-say="do not">do not</b> を短くした形（短縮形）です。<b class="en say say-w" data-say="do">do</b> と <b class="en say say-w" data-say="not">not</b> の間の <b class="en">o</b> が消えて、代わりに ’ を置きます。上の図では、<b class="en say say-w" data-say="don't">don’t</b> の四角をくっつけて1語に見せています。</p>
+  <div class="diagram">
+    <div class="box prep say say-w" data-say="do not">do not</div><span class="op">→</span>
+    <div class="joined say" data-say="don't"><div class="box not">don</div><div class="box not">’t</div></div>
+  </div>
+  <p><b class="en say say-w" data-say="don't">don’t</b> の後ろの動きの言葉は、そのままの形で使います。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I don't like frogs.">I don’t like frogs.</span> 私はカエルが好きではありません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I don't have a dog.">I don’t have a dog.</span> 私は犬を飼っていません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I don't read books at home.">I don’t read books at home.</span> 私は家では本を読みません。</p>
+  <div class="note cream"><p>注意：<b class="en say say-s" data-say="I don't walk every day.">I don’t walk every day.</b> は「私は毎日は歩きません」という意味です。全く歩かない、という意味ではありません。「毎日ではないけれど、歩く日もある」ということです。</p></div>
+</section>
+
+<!-- ===== 5 質問 ===== -->
+<section id="question">
+  <h2>質問の作り方</h2>
+  <p>動きの言葉の文を質問にするときは、文の前に <b class="en say say-w" data-say="Do">Do</b> を出します。最後には ? を付けます。</p>
+  <div class="arrow-diagram">
+    <div class="arrow-row top">
+      <div class="box subj say say-w" data-say="You">You</div>
+      <div class="box empty" aria-hidden="true"></div>
+      <div class="box verb say say-w" data-say="play">play</div>
+      <div></div>
+    </div>
+    <div class="arrow-mid" aria-hidden="true">
+      <svg viewBox="0 0 560 62" preserveAspectRatio="none">
+        <defs><marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#9e3d5e"></path></marker></defs>
+        <path d="M210,2 C210,44 110,36 72,52" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path>
+      </svg>
+    </div>
+    <div class="arrow-row bottom">
+      <div class="box not say say-w" data-say="Do">Do</div>
+      <div class="box subj say say-w" data-say="you">you</div>
+      <div class="box verb say say-w" data-say="play">play</div>
+      <div class="box comp say say-w" data-say="tennis">tennis?</div>
+    </div>
+  </div>
+  <p>黄色い枠のところは、もとの文では見えていません。質問にするときに、<b class="en say say-w" data-say="Do">Do</b> が前に出てきます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Do you play tennis?">Do you play tennis?</span> あなたはテニスをしますか。</p>
+  <div class="cards">
+    <div class="card green"><span class="sent say say-s" data-say="Yes, I do.">Yes, I do.</span>はい、します。</div>
+    <div class="card pink"><span class="sent say say-s" data-say="No, I don't.">No, I don’t.</span>いいえ、しません。</div>
+  </div>
+  <h3>Program 1 の質問との違い</h3>
+  <table>
+    <tr><th>文の種類</th><th>質問</th><th>答え</th></tr>
+    <tr><td><span class="en">am / are</span> の文</td>
+        <td class="en-cell"><span class="say say-s" data-say="Are you Jun?">Are you Jun?</span></td>
+        <td class="en-cell"><span class="say say-s" data-say="Yes, I am.">Yes, I am.</span> / <span class="say say-s" data-say="No, I'm not.">No, I’m not.</span></td></tr>
+    <tr><td>動きの言葉の文</td>
+        <td class="en-cell"><span class="say say-s" data-say="Do you play tennis?">Do you play tennis?</span></td>
+        <td class="en-cell"><span class="say say-s" data-say="Yes, I do.">Yes, I do.</span> / <span class="say say-s" data-say="No, I don't.">No, I don’t.</span></td></tr>
+  </table>
+  <p>答えるときは、質問の最初に出てきた言葉（<b class="en say say-w" data-say="are">are</b> か <b class="en say say-w" data-say="do">do</b>）を使って答えます。だから、動きの言葉の質問には <b class="en say say-w" data-say="do">do</b> で答えます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Do you like baseball?">Do you like baseball?</span> あなたは野球が好きですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Do you walk your dog every day?">Do you walk your dog every day?</span> あなたは毎日犬の散歩をしますか。</p>
+</section>
+
+<!-- ===== 6 When ===== -->
+<section id="when">
+  <h2><span class="en">When</span>（いつ）</h2>
+  <p><b class="en say say-w" data-say="When">When</b> は「いつ」という意味です。質問の最初に <b class="en say say-w" data-say="When">When</b> を置くと、「いつ〜しますか」と聞けます。</p>
+  <div class="diagram">
+    <div class="box not say say-w" data-say="When">When<span class="sub">いつ</span></div>
+    <div class="box prep say say-w" data-say="do">do</div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box verb say say-w" data-say="walk">walk<span class="sub">散歩させる</span></div>
+    <div class="box comp say say-w" data-say="your dog">your dog?<span class="sub">あなたの犬を</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="When do you walk your dog?">When do you walk your dog?</span> あなたはいつ犬の散歩をしますか。</p>
+  <p>答えは、短い言葉だけで大丈夫です。文の形にしなくても、相手に伝わります。</p>
+  <table>
+    <tr><th>質問</th><th>答え</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="When do you walk your dog?">When do you walk your dog?</span></td>
+        <td class="en-cell"><span class="say say-s" data-say="On weekends.">On weekends.</span> <span style="font-weight:400;color:#21303c">週末にします。</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="When do you play baseball?">When do you play baseball?</span></td>
+        <td class="en-cell"><span class="say say-s" data-say="After school.">After school.</span> <span style="font-weight:400;color:#21303c">放課後です。</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="When do you play badminton?">When do you play badminton?</span></td>
+        <td class="en-cell"><span class="say say-s" data-say="During lunch break.">During lunch break.</span> <span style="font-weight:400;color:#21303c">昼休みです。</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="When do you play soccer?">When do you play soccer?</span></td>
+        <td class="en-cell"><span class="say say-s" data-say="On Sundays.">On Sundays.</span> <span style="font-weight:400;color:#21303c">日曜日にします。</span></td></tr>
+  </table>
+  <h3>「よく」「毎日」の置き場所</h3>
+  <p><b class="en say say-w" data-say="often">often</b> は「よく」という意味です。動きの言葉の前に置きます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I</div>
+    <div class="box not say say-w" data-say="often">often<span class="sub">よく</span></div>
+    <div class="box verb say say-w" data-say="play">play<span class="sub">します</span></div>
+    <div class="box comp say say-w" data-say="tennis">tennis.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I often play tennis.">I often play tennis.</span> 私はよくテニスをします。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I often read books.">I often read books.</span> 私はよく本を読みます。</p>
+  <p><b class="en say say-w" data-say="every day">every day</b>（毎日）や <b class="en say say-w" data-say="on Sundays">on Sundays</b>（日曜日に）は、文の最後に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I walk every day.">I walk every day.</span> 私は毎日歩きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Do you play soccer on Sundays?">Do you play soccer on Sundays?</span> あなたは日曜日にサッカーをしますか。</p>
+</section>
+
+<!-- ===== 7 How many ===== -->
+<section id="howmany">
+  <h2><span class="en">How many</span>（いくつ）</h2>
+  <p><b class="en say say-w" data-say="How many">How many</b> は「いくつ・何個」という意味です。数を聞きたいものの名前と、ひとかたまりで使います。</p>
+  <div class="diagram">
+    <div class="chunk">
+      <div class="box not say say-w" data-say="How many">How many</div>
+      <div class="box comp say say-w" data-say="pencils">pencils</div>
+    </div>
+    <div class="box prep say say-w" data-say="do">do</div>
+    <div class="box subj say say-w" data-say="you">you</div>
+    <div class="box verb say say-w" data-say="see">see?</div>
+  </div>
+  <p class="chunk-label"><span class="en">how many</span> ＋複数形＝鉛筆が何本</p>
+  <p class="sent-line"><span class="say say-s" data-say="How many pencils do you see?">How many pencils do you see?</span> 鉛筆が何本見えますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I see two pencils.">I see two pencils.</span> 鉛筆が2本見えます。</p>
+  <h3>複数形の作り方</h3>
+  <p>「複数形」とは、ものが2つ以上あるときに使う形のことです。名前の最後に <b class="en">s</b> や <b class="en">es</b> を付けます。</p>
+  <table>
+    <tr><th>決まり</th><th>例</th></tr>
+    <tr><td><span class="en">s</span> を付ける</td>
+        <td class="en-cell"><span class="say say-w" data-say="pencils">pencils</span>, <span class="say say-w" data-say="balls">balls</span>, <span class="say say-w" data-say="books">books</span>, <span class="say say-w" data-say="notebooks">notebooks</span>, <span class="say say-w" data-say="girls">girls</span>, <span class="say say-w" data-say="chairs">chairs</span>, <span class="say say-w" data-say="rackets">rackets</span></td></tr>
+    <tr><td><span class="en">es</span> を付ける</td>
+        <td class="en-cell"><span class="say say-w" data-say="boxes">boxes</span>（箱）, <span class="say say-w" data-say="watches">watches</span>（腕時計）, <span class="say say-w" data-say="classes">classes</span>（授業）</td></tr>
+    <tr><td><span class="en">y</span> を <span class="en">i</span> に変えて <span class="en">es</span></td>
+        <td class="en-cell"><span class="say say-w" data-say="cities">cities</span>（市）</td></tr>
+  </table>
+  <div class="note cream"><p>1つだけのときは、<b class="en">s</b> を付けません。<b class="en say say-s" data-say="I see one book.">I see one book.</b>（本が1冊見えます）<b class="en say say-s" data-say="I see one notebook.">I see one notebook.</b> <b class="en say say-s" data-say="I see one racket.">I see one racket.</b> も同じです。</p></div>
+  <p class="sent-line"><span class="say say-s" data-say="Do you see any pencils in this picture?">Do you see any pencils in this picture?</span> この絵に鉛筆が見えますか。</p>
+  <p><b class="en say say-w" data-say="any">any</b> は、質問の中で使う「何か・いくつか」という意味の言葉です。</p>
+  <div class="note green">
+    <p>数字については、教科書の141ページにありますので、一度確認しましょう。</p>
+    <p>先取り：<b class="en say say-s" data-say="How many cities does Tokyo have?">How many cities does Tokyo have?</b>（東京には市がいくつありますか）<b class="en say say-w" data-say="does">does</b> は後の Program で習います。</p>
+  </div>
+</section>
+
+<!-- ===== 8 have / like / 代名詞 ===== -->
+<section id="have">
+  <h2>持っている・好きなこと</h2>
+  <h3><span class="en say say-w" data-say="have">have</span>（持っている・飼っている）</h3>
+  <p class="sent-line"><span class="say say-s" data-say="I have a dog at home.">I have a dog at home.</span> 私は家で犬を飼っています。</p>
+  <p><b class="en say say-w" data-say="at home">at home</b> は「家で」という意味で、文の最後に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I have five frogs.">I have five frogs.</span> 私はカエルを5匹飼っています。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I have five classes every day.">I have five classes every day.</span> 私は毎日5時間の授業があります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I have three boxes at home.">I have three boxes at home.</span> 私は家に箱を3個持っています。</p>
+  <h3><span class="en say say-w" data-say="like">like</span>（好き）</h3>
+  <p class="sent-line"><span class="say say-s" data-say="I like music.">I like music.</span> 私は音楽が好きです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I like badminton too.">I like badminton too.</span> 私はバドミントンも好きです。</p>
+  <p><b class="en say say-w" data-say="too">too</b> は「〜も」という意味で、文の最後に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I like your flip books.">I like your flip books.</span> 私はあなたのパラパラ漫画が好きです。</p>
+
+  <h3>代名詞の主格と所有格（〜の）</h3>
+  <p>代名詞は、主語になれる形（主格）と、ものの前に置いて「だれのものか」を表す形（所有格）とで、形がかわります。所有格では、「〜の」という意味になります。</p>
+  <div class="pronoun">
+    <div class="frame blue"><table>
+      <tr><th>主格</th><th>意味</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="I">I</span><span class="pron">/aɪ/（アイ）</span></td><td>私は</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="you">you</span><span class="pron">/juː/（ユー）</span></td><td>あなたは</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="he">he</span><span class="pron">/hiː/（ヒー）</span></td><td>彼は</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="she">she</span><span class="pron">/ʃiː/（シー）</span></td><td>彼女は</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="it">it</span><span class="pron">/ɪt/（イット）</span></td><td>それは</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="we">we</span><span class="pron">/wiː/（ウィー）</span></td><td>私たちは</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="they">they</span><span class="pron">/ðeɪ/（ゼイ）</span></td><td>彼らは</td></tr>
+    </table></div>
+    <div class="frame green"><table>
+      <tr><th>所有格</th><th>意味</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="my">my</span><span class="pron">/maɪ/（マイ）</span></td><td>私の</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="your">your</span><span class="pron">/jɔːr/（ヨー）</span></td><td>あなたの</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="his">his</span><span class="pron">/hɪz/（ヒズ）</span></td><td>彼の</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="her">her</span><span class="pron">/hɜːr/（ハー）</span></td><td>彼女の</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="its">its</span><span class="pron">/ɪts/（イッツ）</span></td><td>その</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="our">our</span><span class="pron">/aʊər/（アワー）</span></td><td>私たちの</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="their">their</span><span class="pron">/ðeər/（ゼア）</span></td><td>彼らの</td></tr>
+    </table></div>
+  </div>
+  <p><b class="en say say-w" data-say="my room">my room</b>（私の部屋）, <b class="en say say-w" data-say="my notebooks">my notebooks</b>（私のノート）, <b class="en say say-w" data-say="your dog">your dog</b>（あなたの犬）, <b class="en say say-w" data-say="your book">your book</b>（あなたの本）, <b class="en say say-w" data-say="his room">his room</b>（彼の部屋）</p>
+  <p class="sent-line"><span class="say say-s" data-say="I clean my room.">I clean my room.</span> 私は自分の部屋を掃除します。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I don't clean his room.">I don’t clean his room.</span> 私は彼の部屋を掃除しません。</p>
+</section>
+
+<!-- ===== 9 命令文 ===== -->
+<section id="imperative">
+  <h2>命令文（教科書 p.36）</h2>
+  <p>「命令文」とは、相手に「〜しなさい」と言う文のことです。動きの言葉から始めて、「だれが」は書きません。</p>
+  <div class="diagram">
+    <div class="box verb say say-w" data-say="Clean">Clean<span class="sub">掃除しなさい</span></div>
+    <div class="box comp say say-w" data-say="your room">your room.<span class="sub">あなたの部屋を</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Clean your room.">Clean your room.</span> 自分の部屋をそうじしなさい。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Open your book.">Open your book.</span> 本を開きなさい。　<span class="say say-s" data-say="Close your book.">Close your book.</span> 本を閉じなさい。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Eat breakfast.">Eat breakfast.</span> 朝ごはんを食べなさい。　<span class="say say-s" data-say="Wash your face.">Wash your face.</span> 顔を洗いなさい。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Speak English.">Speak English.</span> 英語を話しなさい。　<span class="say say-s" data-say="Take a bath.">Take a bath.</span> お風呂に入りなさい。</p>
+
+  <h3><span class="en say say-w" data-say="Don't">Don’t</span> 〜（〜してはいけません）</h3>
+  <div class="diagram">
+    <div class="joined say" data-say="Don't"><div class="box not">Don</div><div class="box not">’t</div></div>
+    <div class="box verb say say-w" data-say="play">play</div>
+    <div class="box comp say say-w" data-say="baseball">baseball</div>
+    <div class="box prep say say-w" data-say="here">here.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Don't play baseball here.">Don’t play baseball here.</span> ここで野球をしてはいけません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Don't watch TV now.">Don’t watch TV now.</span> 今テレビを見てはいけません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Don't open your book yet.">Don’t open your book yet.</span> まだ本を開いてはいけません。</p>
+  <p><b class="en say say-w" data-say="here">here</b> は「ここで」、<b class="en say say-w" data-say="now">now</b> は「今」、<b class="en say say-w" data-say="yet">yet</b> は「まだ」という意味です。文の最後に置きます。</p>
+  <div class="note green">
+    <p>命令文は、相手にきつく聞こえることもあります。「一緒に〜しよう」と誘うときは <b class="en say say-w" data-say="Let's">Let’s</b> 〜. を使います。</p>
+    <p class="sent-line"><span class="say say-s" data-say="Let's play together tomorrow.">Let’s play together tomorrow.</span> 明日一緒にしましょう。　<span class="say say-s" data-say="Yes, let's.">Yes, let’s.</span> はい、しましょう。</p>
+  </div>
+
+  <h3>会話の決まり文句</h3>
+  <table>
+    <tr><th>英語</th><th>意味</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Oh, nice.">Oh, nice.</span></td><td>ああ、いいですね。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Really?">Really?</span></td><td>本当ですか。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Look at my notebooks!">Look at my notebooks!</span></td><td>私のノートを見てください！</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Wow, flip books!">Wow, flip books!</span></td><td>わあ、パラパラ漫画ですね！</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="You're a great artist.">You’re a great artist.</span></td><td>あなたはすごい芸術家ですね。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Oh, thank you.">Oh, thank you.</span></td><td>ああ、ありがとうございます。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I have a question for you.">I have a question for you.</span></td><td>あなたに質問があります。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Sure.">Sure.</span></td><td>もちろん。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Every day!">Every day!</span></td><td>毎日です！</td></tr>
+  </table>
+</section>
+
+<!-- ===== 10 練習 ===== -->
+<section id="practice">
+  <h2>練習</h2>
+  <p>（ ）に入る言葉を書いてみましょう。答えは下の「答えを見る」を押すと開きます。</p>
+  <p class="q"><span class="num">1</span><span><b class="en">I</b> <span class="blank"></span> <b class="en">tennis.</b> 私はテニスをします。</span></p>
+  <p class="q"><span class="num">2</span><span><b class="en">I</b> <span class="blank"></span> <b class="en">play tennis.</b> 私はテニスをしません。</span></p>
+  <p class="q"><span class="num">3</span><span><span class="blank"></span> <b class="en">you like baseball?</b> あなたは野球が好きですか。</span></p>
+  <p class="q"><span class="num">4</span><span>3の質問に「はい」で答えましょう。<b class="en">Yes, I</b> <span class="blank"></span>.</span></p>
+  <p class="q"><span class="num">5</span><span><span class="blank"></span> <b class="en">do you play baseball?</b> あなたはいつ野球をしますか。</span></p>
+  <p class="q"><span class="num">6</span><span>並べ替えましょう。（<b class="en">often / I / books / read</b>）<br><b class="en">I</b> <span class="blank long"></span>. 私はよく本を読みます。</span></p>
+  <p class="q"><span class="num">7</span><span><b class="en">How many</b> <span class="blank"></span> <b class="en">do you see?</b> 鉛筆が何本見えますか。（<b class="en">pencil</b> を複数形に）</span></p>
+  <p class="q"><span class="num">8</span><span>複数形にしましょう。<b class="en">box</b> → <span class="blank"></span>　<b class="en">watch</b> → <span class="blank"></span>　<b class="en">city</b> → <span class="blank"></span></span></p>
+  <p class="q"><span class="num">9</span><span><b class="en">I have a dog</b> <span class="blank"></span> <b class="en">home.</b> 私は家で犬を飼っています。</span></p>
+  <p class="q"><span class="num">10</span><span><span class="blank"></span> <b class="en">play baseball here.</b> ここで野球をしてはいけません。</span></p>
+  <details class="answer"><summary>答えを見る</summary>
+    <div class="ans"><b>答え</b>　
+      1 <b class="en say say-w" data-say="play">play</b>　
+      2 <b class="en say say-w" data-say="don't">don’t</b>　
+      3 <b class="en say say-w" data-say="Do">Do</b>　
+      4 <b class="en say say-w" data-say="do">do</b>　
+      5 <b class="en say say-w" data-say="When">When</b>　
+      6 <b class="en say say-w" data-say="often read books">often read books</b>　
+      7 <b class="en say say-w" data-say="pencils">pencils</b>　
+      8 <b class="en say say-w" data-say="boxes">boxes</b> / <b class="en say say-w" data-say="watches">watches</b> / <b class="en say say-w" data-say="cities">cities</b>　
+      9 <b class="en say say-w" data-say="at">at</b>　
+      10 <b class="en say say-w" data-say="Don't">Don’t</b>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 11 書こう・チェック ===== -->
+<section id="write">
+  <h2>自分のことを書こう</h2>
+  <p>型に言葉を入れて、自分のことを英語で書いてみましょう。言葉は3ページの一覧から選べます。</p>
+  <div class="template">
+    <div><span class="say say-s" data-say="I like">I like</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I often">I often</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I don't">I don’t</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I have">I have</span> <span class="blank"></span> <span class="en">at home.</span></div>
+    <div><span class="say say-s" data-say="I play">I play</span> <span class="blank"></span> <span class="en">on Sundays.</span></div>
+  </div>
+  <p>例：<b class="en say say-s" data-say="I like music.">I like music.</b> <b class="en say say-s" data-say="I often read books.">I often read books.</b> <b class="en say say-s" data-say="I don't play tennis.">I don’t play tennis.</b> <b class="en say say-s" data-say="I have a dog at home.">I have a dog at home.</b></p>
+  <h2 style="margin-top:44px">チェックリスト</h2>
+  <ul class="check">
+    <li><span class="sq"></span><span>「だれが＋動き＋なに」の順で文を作れる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="don't">don’t</b> を使って「〜しません」と言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Do you">Do you 〜?</b> と聞いて、<b class="en say say-s" data-say="Yes, I do.">Yes, I do.</b> / <b class="en say say-s" data-say="No, I don't.">No, I don’t.</b> と答えられる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="When do you">When do you 〜?</b> と聞いて、短い言葉で答えられる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="How many">How many 〜?</b> で数を聞ける。複数形の <b class="en">s / es</b> が分かる</span></li>
+    <li><span class="sq"></span><span>命令文と <b class="en say say-s" data-say="Don't">Don’t 〜.</b> が分かる</span></li>
+  </ul>
+  <p>ここまでできたら、Program 2 は終わりです。書いた文を声に出して読んでみましょう。</p>
+</section>
+
+<!-- ===== 12〜13 付録 ===== -->
+<section id="appendix">
+  <h2>付録：<span class="en">What</span> 〜系の疑問文</h2>
+  <p>教科書 p.12〜13 の下にある質問カードです。<b class="en say say-w" data-say="What">What</b> は「何・どんな」という意味です。</p>
+  <div class="note cream"><p><b>仕組み</b>：<b class="en say say-w" data-say="What">What</b> の後ろに、聞きたいもの（<b class="en say say-w" data-say="subject">subject</b> / <b class="en say say-w" data-say="food">food</b> / <b class="en say say-w" data-say="time">time</b>）を置きます。その後ろは <b class="en say say-s" data-say="Do you">Do you 〜?</b> と同じ形です。<b class="en say say-w" data-say="What">What</b> だけのときは「何を」という意味になります。答えには、聞かれたものを入れます。</p></div>
+  <div class="diagram">
+    <div class="chunk">
+      <div class="box not say say-w" data-say="What">What<span class="sub">どんな</span></div>
+      <div class="box comp say say-w" data-say="subject">subject<span class="sub">教科が</span></div>
+    </div>
+    <div class="box prep say say-w" data-say="do">do<span class="sub">〜しますか</span></div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box verb say say-w" data-say="like">like?<span class="sub">好きですか</span></div>
+  </div>
+  <p class="chunk-label"><span class="en">What</span>＋聞きたいもの</p>
+  <p class="sent-line"><span class="say say-s" data-say="What subject do you like?">What subject do you like?</span> あなたはどんな教科が好きですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I like English.">I like English.</span> 私は英語が好きです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="What food do you like?">What food do you like?</span> あなたはどんな食べ物が好きですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I like pizza.">I like pizza.</span> 私はピザが好きです。</p>
+  <p><b class="en say say-w" data-say="subject">subject</b> は「教科」、<b class="en say say-w" data-say="food">food</b> は「食べ物」という意味です。聞きたいものを <b class="en say say-w" data-say="What">What</b> の後ろに入れかえると、質問が変わります。</p>
+
+  <h3><span class="en say say-w" data-say="What time">What time</span> 〜?（何時に）</h3>
+  <div class="diagram">
+    <div class="chunk">
+      <div class="box not say say-w" data-say="What">What<span class="sub">何</span></div>
+      <div class="box comp say say-w" data-say="time">time<span class="sub">時に</span></div>
+    </div>
+    <div class="box prep say say-w" data-say="do">do<span class="sub">〜しますか</span></div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box verb say say-w" data-say="get up">get up?<span class="sub">起きますか</span></div>
+  </div>
+  <p class="chunk-label"><span class="en">What time</span>＝何時に</p>
+  <p class="sent-line"><span class="say say-s" data-say="What time do you get up?">What time do you get up?</span> あなたは何時に起きますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I get up at seven.">I get up at seven.</span> 私は7時に起きます。</p>
+  <p><b class="en say say-w" data-say="get up">get up</b> は「起きる」という意味です。時刻の前には <b class="en say say-w" data-say="at">at</b> を付けます（<b class="en say say-w" data-say="at seven">at seven</b>＝7時に）。</p>
+  <p class="tiny-note">小学校の復習</p>
+
+  <h3><span class="en say say-w" data-say="What">What</span> だけの質問</h3>
+  <p><b class="en say say-w" data-say="What">What</b> の後ろにものを置かないときは、「何を」という意味になります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="What do you want to be?">What do you want to be?</span>（何になりたいですか）</p>
+  <div class="diagram">
+    <div class="box not say say-w" data-say="What">What<span class="sub">何に</span></div>
+    <div class="box prep say say-w" data-say="do">do<span class="sub">〜ですか</span></div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box verb say say-w" data-say="want to">want to<span class="sub">〜したい</span></div>
+    <div class="box comp say say-w" data-say="be">be?<span class="sub">なる</span></div>
+  </div>
+  <p class="chunk-label"><span class="en">want to be</span>＝なりたい</p>
+  <p class="sent-line"><span class="say say-s" data-say="What do you want to be?">What do you want to be?</span> あなたは何になりたいですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I want to be a doctor.">I want to be a doctor.</span> 私は医者になりたいです。</p>
+  <p><b class="en say say-w" data-say="want to">want to</b> 〜 は「〜したい」、<b class="en say say-w" data-say="be">be</b> はここでは「〜になる」という意味です。<b class="en say say-w" data-say="want to">want to</b> は Program 3 で習います。ここでは意味だけ先取りです。</p>
+
+  <p class="sent-line"><span class="say say-s" data-say="What can you do?">What can you do?</span>（何ができますか）</p>
+  <div class="diagram">
+    <div class="box not say say-w" data-say="What">What<span class="sub">何が</span></div>
+    <div class="box prep say say-w" data-say="can">can<span class="sub">できますか</span></div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box verb say say-w" data-say="do">do?<span class="sub">する</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="What can you do?">What can you do?</span> あなたは何ができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I can play tennis.">I can play tennis.</span> 私はテニスができます。</p>
+  <p><b class="en say say-w" data-say="can">can</b> は「〜できる」という意味で、Program 3 で習います。</p>
+
+  <div class="note blue">
+    <h3>同じカードの質問</h3>
+    <p class="sent-line"><span class="say say-s" data-say="When is your birthday?">When is your birthday?</span> あなたの誕生日はいつですか。</p>
+    <p class="sent-line"><span class="say say-s" data-say="My birthday is May fifth.">My birthday is May fifth.</span> 私の誕生日は5月5日です。</p>
+    <p class="sent-line"><span class="say say-s" data-say="Where are you from?">Where are you from?</span> あなたはどこの出身ですか。</p>
+    <p class="sent-line"><span class="say say-s" data-say="I'm from Japan.">I’m from Japan.</span> 私は日本出身です。</p>
+  </div>
+  <div class="note cream"><p><b class="en say say-w" data-say="What">What</b> の後ろに聞きたいものを置くか、<b class="en say say-w" data-say="What">What</b> だけで「何を」と聞くか。この2つを覚えれば、質問カードは読めます。</p></div>
+</section>
+
+<footer>
+  <span>Program 2 説明書（教科書 p.30〜36）</span>
+  <span>ver13</span>
+</footer>
+</main>
+<script>
+(function () {
+  var AUDIO = {"After school.": "a227-after-school.mp3", "Are you Jun?": "a195-are-you-jun.mp3", "Clean": "a261-clean.mp3", "Clean your room.": "a366-clean-your-room.mp3", "Close your book.": "a368-close-your-book.mp3", "Do": "a210-do.mp3", "Do you like baseball?": "a299-do-you-like-baseball.mp3", "Do you play soccer on Sundays?": "a363-do-you-play-soccer-on-sundays.mp3", "Do you play tennis?": "a350-do-you-play-tennis.mp3", "Do you see any pencils in this picture?": "a313-do-you-see-any-pencils-in-this-picture.mp3", "Do you walk your dog every day?": "a215-do-you-walk-your-dog-every-day.mp3", "Don't": "a208-dont.mp3", "Don't open your book yet.": "a412-dont-open-your-book-yet.mp3", "Don't play baseball here.": "a407-dont-play-baseball-here.mp3", "Don't watch TV now.": "a409-dont-watch-tv-now.mp3", "During lunch break.": "a306-during-lunch-break.mp3", "Eat breakfast.": "a375-eat-breakfast.mp3", "Every day!": "a278-every-day.mp3", "How many cities does Tokyo have?": "a361-how-many-cities-does-tokyo-have.mp3", "How many pencils do you see?": "a316-how-many-pencils-do-you-see.mp3", "I": "a010-i.mp3", "I clean my room.": "a263-i-clean-my-room.mp3", "I cook dinner every weekend.": "a254-i-cook-dinner-every-weekend.mp3", "I don't clean his room.": "a265-i-dont-clean-his-room.mp3", "I don't cook.": "a255-i-dont-cook.mp3", "I don't have a dog.": "a229-i-dont-have-a-dog.mp3", "I don't like frogs.": "a209-i-dont-like-frogs.mp3", "I don't play tennis.": "a241-i-dont-play-tennis.mp3", "I don't read books at home.": "a250-i-dont-read-books-at-home.mp3", "I don't walk every day.": "a243-i-dont-walk-every-day.mp3", "I draw pictures every day.": "a277-i-draw-pictures-every-day.mp3", "I have a dog at home.": "a203-i-have-a-dog-at-home.mp3", "I have five classes every day.": "a353-i-have-five-classes-every-day.mp3", "I have five frogs.": "a207-i-have-five-frogs.mp3", "I have three boxes at home.": "a355-i-have-three-boxes-at-home.mp3", "I like English.": "a2360-i-like-english.mp3", "I like badminton too.": "a301-i-like-badminton-too.mp3", "I like music.": "a348-i-like-music.mp3", "I like your flip books.": "a290-i-like-your-flip-books.mp3", "I often play tennis.": "a240-i-often-play-tennis.mp3", "I often read books.": "a365-i-often-read-books.mp3", "I play tennis.": "a347-i-play-tennis.mp3", "I see one book.": "a329-i-see-one-book.mp3", "I see one notebook.": "a333-i-see-one-notebook.mp3", "I see one racket.": "a342-i-see-one-racket.mp3", "I see two pencils.": "a318-i-see-two-pencils.mp3", "I walk every day.": "a242-i-walk-every-day.mp3", "I'm from Japan.": "a2396-im-from-japan.mp3", "Let's": "a129-lets.mp3", "Let's play together tomorrow.": "a308-lets-play-together-tomorrow.mp3", "Look at my notebooks!": "a282-look-at-my-notebooks.mp3", "No, I don't.": "a216-no-i-dont.mp3", "No, I'm not.": "a021-no-im-not.mp3", "Oh, nice.": "a204-oh-nice.mp3", "Oh, thank you.": "a289-oh-thank-you.mp3", "On weekends.": "a221-on-weekends.mp3", "Open your book.": "a379-open-your-book.mp3", "Really?": "a120-really.mp3", "Speak English.": "a387-speak-english.mp3", "Sure.": "a298-sure.mp3", "Take a bath.": "a391-take-a-bath.mp3", "Wash your face.": "a397-wash-your-face.mp3", "What": "a430-what.mp3", "What can you do?": "a524-what-can-you-do.mp3", "What do you want to be?": "a1511-what-do-you-want-to-be.mp3", "What food do you like?": "a1545-what-food-do-you-like.mp3", "What subject do you like?": "a1510-what-subject-do-you-like.mp3", "What time do you get up?": "a1546-what-time-do-you-get-up.mp3", "When": "a217-when.mp3", "When do you play badminton?": "a302-when-do-you-play-badminton.mp3", "When do you play baseball?": "a225-when-do-you-play-baseball.mp3", "When do you play soccer?": "a364-when-do-you-play-soccer.mp3", "When do you walk your dog?": "a218-when-do-you-walk-your-dog.mp3", "When is your birthday?": "a1508-when-is-your-birthday.mp3", "Where are you from?": "a023-where-are-you-from.mp3", "Wow, flip books!": "a285-wow-flip-books.mp3", "Yes, I am.": "a082-yes-i-am.mp3", "Yes, I do.": "a224-yes-i-do.mp3", "Yes, let's.": "a309-yes-lets.mp3", "You": "a014-you.mp3", "You play tennis.": "a349-you-play-tennis.mp3", "You're a great artist.": "a287-youre-a-great-artist.mp3", "am": "a011-am.mp3", "any": "a310-any.mp3", "are": "a015-are.mp3", "at": "a147-at.mp3", "balls": "a320-balls.mp3", "baseball": "a160-baseball.mp3", "be": "a1115-be.mp3", "books": "a247-books.mp3", "boxes": "a354-boxes.mp3", "can": "a415-can.mp3", "chairs": "a343-chairs.mp3", "cities": "a358-cities.mp3", "classes": "a352-classes.mp3", "clean": "a261-clean.mp3", "close": "a367-close.mp3", "cook": "a251-cook.mp3", "do": "a210-do.mp3", "does": "a359-does.mp3", "don't": "a208-dont.mp3", "draw": "a275-draw.mp3", "eat": "a373-eat.mp3", "every": "a213-every.mp3", "food": "a427-food.mp3", "girls": "a334-girls.mp3", "grow": "a230-grow.mp3", "have": "a200-have.mp3", "he": "a709-he.mp3", "her": "a607-her.mp3", "here": "a406-here.mp3", "his": "a264-his.mp3", "it": "a636-it.mp3", "its": "a1206-its.mp3", "like": "a110-like.mp3", "make": "a256-make.mp3", "my": "a117-my.mp3", "not": "a008-not.mp3", "notebooks": "a281-notebooks.mp3", "now": "a408-now.mp3", "often": "a238-often.mp3", "open": "a378-open.mp3", "our": "a522-our.mp3", "pencils": "a311-pencils.mp3", "play": "a222-play.mp3", "rackets": "a339-rackets.mp3", "read": "a246-read.mp3", "ride": "a234-ride.mp3", "see": "a127-see.mp3", "she": "a613-she.mp3", "sing": "a382-sing.mp3", "speak": "a385-speak.mp3", "study": "a269-study.mp3", "subject": "a1509-subject.mp3", "take": "a389-take.mp3", "tennis": "a239-tennis.mp3", "their": "a585-their.mp3", "they": "a593-they.mp3", "time": "a1417-time.mp3", "too": "a093-too.mp3", "use": "a403-use.mp3", "walk": "a211-walk.mp3", "watch": "a244-watch.mp3", "watches": "a356-watches.mp3", "we": "a625-we.mp3", "yet": "a411-yet.mp3", "you": "a014-you.mp3", "your": "a212-your.mp3", "drink": "a369-drink.mp3", "every day": "a278-every-day.mp3", "touch": "a392-touch.mp3", "wash": "a395-wash.mp3", "write": "a398-write.mp3"};
+  var BASE = "https://sophie-mm.github.io/my-voice-english-trial/audio/";
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  var current = null, player = null;
+  function stop() {
+    if (player) { player.pause(); player = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (current) current.classList.remove('playing');
+    current = null;
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    stop();
+    current = el;
+    el.classList.add('playing');
+    var done = function () { el.classList.remove('playing'); if (current === el) current = null; };
+    var file = AUDIO[text];
+    if (file) {
+      player = new Audio(BASE + file);
+      player.onended = player.onerror = done;
+      var p = player.play();
+      if (p && p.catch) p.catch(done);
+      return;
+    }
+    if (!window.speechSynthesis) { done(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = done;
+    speechSynthesis.speak(u);
+  });
+})();
+</script>
+</body>
+</html>
