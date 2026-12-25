@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 4 HTML</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px;
+    line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent, .pill .w { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en, .en-b { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 {
+    color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px;
+    padding-bottom: 8px; border-bottom: 4px solid #f2b6c4;
+  }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+
+  /* ---- 音声マーク ---- */
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  /* 単語：マークなし。単語そのものを押すと鳴る */
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  /* 文：マークは文頭 */
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+
+  /* ---- 表紙 ---- */
+  .paw { font-size: 44px; line-height: 1; color: #f2a0b5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  .badge.rose { background: #9e3d5e; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+
+  /* ---- カード・箱 ---- */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .card.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .note.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .note h3 { margin-top: 0; }
+  .note .ttl { font-weight: 700; }
+  .small { color: #6b7a85; font-size: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+  .two-col p { margin-bottom: 8px; }
+
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 6px 2px; margin-right: 18px; min-height: 36px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff;
+    font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none;
+  }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+
+  /* ---- 文の組み立て図の箱（色は品詞・役割） ---- */
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box {
+    border: 2.5px solid; border-radius: 14px; padding: 8px 20px;
+    font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; min-height: 58px;
+  }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; }
+  .box.subj  { background: #d9ecfa; border-color: #7fb3d9; }  /* 代名詞（主語） */
+  .box.be    { background: #fdf0c2; border-color: #e3c15e; }  /* be動詞 is */
+  .box.comp  { background: #e2f2d8; border-color: #8fbf6f; }  /* 名詞のかたまり */
+  .box.not   { background: #fde0d5; border-color: #e08a6d; }  /* not */
+  .box.adj   { background: #e9e2f7; border-color: #b39ddb; }  /* 形容詞 */
+  .box.qword { background: #fde3ea; border-color: #e88aa5; }  /* 疑問詞 */
+  .box.say-w { margin: 0; }
+  .op { align-self: center; font-size: 24px; font-weight: 700; color: #9e3d5e; }
+  .punct { align-self: center; font-size: 26px; font-weight: 700; }
+  .sent-line { font-size: 21px; margin: 6px 0 14px; }
+  .sent-line .say-s { color: #174a66; font-weight: 700; }
+  .sent-lines p { margin-bottom: 8px; font-size: 20px; }
+  .sent-lines .say-s { color: #174a66; font-weight: 700; }
+
+  /* かたまりの外枠（a famous cook.） */
+  .chunk-single {
+    border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 10px;
+    display: flex; align-items: stretch;
+  }
+
+  /* 質問の矢印図 */
+  .arrow-diagram { max-width: 430px; margin: 18px 0 8px; }
+  .arrow-row { display: grid; grid-template-columns: 1.15fr 0.95fr 1.15fr auto; gap: 10px; align-items: stretch; }
+  .arrow-row .box { padding: 8px 6px; }
+  .arrow-mid { position: relative; height: 66px; }
+  .arrow-mid svg { position: absolute; inset: 0; width: calc(100% - 34px); height: 100%; overflow: visible; }
+  .arrow-mid .lbl { position: absolute; left: 57%; top: 26px; color: #9e3d5e; font-weight: 700; white-space: nowrap; }
+
+  .strike { color: #c0392b; text-decoration: line-through; text-decoration-thickness: 2.5px; }
+
+  /* ---- 表 ---- */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+  .note table th, .note table td { border-color: #d8e4ec; }
+  .note.pink table th { background: #e8f2f8; }
+  .note.pink table td { background: #fff7f9; }
+  .note.pink table td.qpink { background: #fde3ea; }
+  .note.pink table td.qblue { background: #d9ecfa; }
+  td .line { display: block; padding: 3px 0; }
+
+  /* ---- 新しい言葉の一覧（ピル） ---- */
+  .words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 14px 0 18px; }
+  .pill {
+    background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 999px;
+    padding: 7px 20px; display: flex; align-items: baseline; gap: 18px; line-height: 1.6;
+  }
+  .pill .w { color: #174a66; font-weight: 700; min-width: 42%; }
+  .pill .w .say-w { padding: 4px 3px; }
+
+  /* ---- 練習・発表・チェック ---- */
+  .q { display: flex; align-items: baseline; gap: 4px; margin: 0 0 16px; font-size: 20px; }
+  .q .num { align-self: center; }
+  .blank { display: inline-block; min-width: 74px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  .blank.long { min-width: 190px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #fdf0f3; border: 1.5px solid #f0cbd4; border-radius: 18px; padding: 18px 22px 12px; font-size: 24px; line-height: 2.0; color: #174a66; font-weight: 700; font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; }
+  .template .blank { min-width: 220px; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .two-col { grid-template-columns: 1fr; }
+    .box { font-size: 21px; padding: 7px 13px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk-single { padding: 8px; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .words { grid-template-columns: 1fr; }
+    .pill { padding: 6px 18px; }
+    .pill .w { min-width: 40%; }
+    .template { font-size: 20px; padding: 14px 16px 10px; }
+    .template .blank { min-width: 130px; }
+    .blank.long { min-width: 140px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow-mid .lbl { left: 54%; font-size: 16px; }
+    .sent-line { font-size: 19px; }
+    .sent-lines p { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== 表紙 ===== -->
+<header>
+  <div class="paw"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges">
+    <span class="badge navy">教科書 p.52〜60</span>
+    <span class="badge pink">ver9</span>
+  </div>
+  <h1>Program 4 説明書<br>ものや人を紹介してみよう</h1>
+  <p class="lead">「これは馬です。」「あれはドローンです。」「彼女は料理人です。」<br>
+  この Program では、以下のような文が理解でき、近くのものや遠くのもの、そして人を英語で紹介したり、相手に聞いたりできるようになります。</p>
+  <div class="cards">
+    <div class="card pink">
+      <span class="sent say say-s" data-say="This is a horse.">This is a horse.</span>
+      これは馬です。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="She is a cook.">She is a cook.</span>
+      彼女は料理人です。
+    </div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc">
+    <h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／<span class="en">This is 〜.・That is 〜.・It is 〜.</span></a>
+    <a href="#question"><b>3</b><span class="en">Is this 〜?</span>（質問の作り方）</a>
+    <a href="#not"><b>4</b>〜ではありません（<span class="en">not</span>）</a>
+    <a href="#he-she"><b>5</b><span class="en">He is 〜.・She is 〜.</span>（彼は・彼女は）</a>
+    <a href="#what"><b>6</b><span class="en">What is it?</span> と様子を表す言葉</a>
+    <a href="#wh"><b>7</b>疑問詞と5W1H</a>
+    <a href="#a-an"><b>8</b><span class="en">a</span> と <span class="en">an</span> の使い分け</a>
+    <a href="#words1"><b>9</b>新しい言葉の一覧（動物・食べ物）</a>
+    <a href="#words2"><b>10</b>新しい言葉の一覧（人）／人の紹介の言い方</a>
+    <a href="#practice"><b>11</b>練習</a>
+    <a href="#present"><b>12</b>人やものを紹介しよう／チェックリスト</a>
+  </nav>
+</header>
+
+<!-- ===== 2 地図・This / That / It ===== -->
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">近くのものを言う</span>
+      <span class="sent say say-s" data-say="This is a horse.">This is a horse.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">遠くのものを言う</span>
+      <span class="sent say say-s" data-say="That is a drone.">That is a drone.</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">質問する</span>
+      <span class="sent say say-s" data-say="Is this a dog?">Is this a dog?</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">人を紹介する</span>
+      <span class="sent say say-s" data-say="She is a cook.">She is a cook.</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">何かを聞く</span>
+      <span class="sent say say-s" data-say="What is it?">What is it?</span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">様子を言う</span>
+      <span class="sent say say-s" data-say="It's yellow.">It’s yellow.</span></div>
+  </div>
+
+  <h2 style="margin-top:44px"><span class="en">This is 〜.・That is 〜.・It is 〜.</span></h2>
+  <p><b class="en say say-w" data-say="this">this</b> は、自分の近くにあるものを指す言葉です。「これは」と言いたいときに使います。<b class="en say say-w" data-say="that">that</b> は、遠くにあるものを指す言葉です。「あれは」と言いたいときに使います。</p>
+  <p><b class="en say say-w" data-say="this">this</b> と <b class="en say say-w" data-say="that">that</b> の品詞は、代名詞です。代名詞とは、ものの名前の代わりに使う言葉のことです。馬の名前を言わなくても、<b class="en say say-w" data-say="this">this</b> だけで「これ」と指せます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="This">This<span class="sub">これは</span></div>
+    <div class="box be say say-w" data-say="is">is<span class="sub">〜です</span></div>
+    <div class="box comp say say-w" data-say="a horse">a horse.<span class="sub">馬（1頭）</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="This is a horse.">This is a horse.</span> これは馬です。</p>
+    <p><span class="say say-s" data-say="That is a drone.">That is a drone.</span> あれはドローンです。</p>
+    <p><span class="say say-s" data-say="This is yokan.">This is yokan.</span> これはようかんです。</p>
+  </div>
+  <div class="note blue">
+    <p class="ttl"><span class="en">It is 〜.</span>（それは〜です）</p>
+    <p>一度出てきたものは、<b class="en say say-w" data-say="it">it</b>（それ）で受けられます。<b class="en say say-w" data-say="it">it</b> も代名詞です。</p>
+    <p><b class="en say say-s" data-say="It's coffee jelly.">It’s coffee jelly.</b> それはコーヒーゼリーです。（<b class="en say say-w" data-say="it's">it’s</b> は <b class="en say say-w" data-say="it is">it is</b> を短くした形です）</p>
+  </div>
+</section>
+
+<!-- ===== 3 Is this 〜? ===== -->
+<section id="question">
+  <h2><span class="en">Is this 〜?</span>（質問の作り方）</h2>
+  <p>「これは〜ですか」と聞くときは、<b class="en say say-w" data-say="is">is</b> を文の前に出します。最後には ? を付けます。</p>
+  <div class="arrow-diagram">
+    <div class="arrow-row">
+      <div class="box subj say say-w" data-say="This">This<span class="sub">これは</span></div>
+      <div class="box be say say-w" data-say="is">is<span class="sub">〜です</span></div>
+      <div class="box comp say say-w" data-say="a dog">a dog.<span class="sub">犬（1匹）</span></div>
+      <span class="punct" aria-hidden="true"></span>
+    </div>
+    <div class="arrow-mid" aria-hidden="true">
+      <svg viewBox="0 0 340 58" preserveAspectRatio="none">
+        <defs>
+          <marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" fill="#9e3d5e"></path>
+          </marker>
+        </defs>
+        <path d="M178,2 C178,42 98,32 64,48" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path>
+        <circle cx="178" cy="3" r="4.5" fill="#9e3d5e"></circle>
+      </svg>
+      <span class="lbl"><span class="en">is</span> が前へ出る</span>
+    </div>
+    <div class="arrow-row">
+      <div class="box be say say-w" data-say="Is">Is<span class="sub">〜ですか</span></div>
+      <div class="box subj say say-w" data-say="this">this<span class="sub">これは</span></div>
+      <div class="box comp say say-w" data-say="a dog">a dog?<span class="sub">犬（1匹）</span></div>
+      <span class="punct" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="Is this a dog?">Is this a dog?</span> これは犬ですか。</p>
+    <p><span class="say say-s" data-say="Is that yokan too?">Is that yokan too?</span> あれもようかんですか。</p>
+    <p><span class="say say-s" data-say="Is that a drone?">Is that a drone?</span> あれはドローンですか。</p>
+  </div>
+  <p>答えるときは、<b class="en say say-w" data-say="it">it</b>（それ）を使って答えます。</p>
+  <div class="cards">
+    <div class="card green">
+      <span class="sent say say-s" data-say="Yes, it is.">Yes, it is.</span>
+      はい、そうです。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="No, it isn't.">No, it isn’t.</span>
+      いいえ、違います。
+    </div>
+  </div>
+  <div class="note blue">
+    <p><b class="en say say-w" data-say="isn't">isn’t</b> は <b class="en say say-w" data-say="is not">is not</b> を短くした形（短縮形）です。<b class="en say say-w" data-say="not">not</b> の <b class="en">o</b> が消えて、代わりに ’ を置きます。</p>
+    <p class="sent-line"><b class="en"><span class="say say-w" data-say="is not">is n<span class="strike">o</span>t</span></b>　→　<b class="en say say-w" data-say="isn't">isn’t</b></p>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Then is it a horse?">Then is it a horse?</span> では、それは馬ですか。（<b class="en say say-w" data-say="then">then</b> は「では・それなら」という意味です）</p>
+</section>
+
+<!-- ===== 4 not ===== -->
+<section id="not">
+  <h2>〜ではありません（<span class="en">not</span>）</h2>
+  <p>「〜ではありません」と言いたいときは、<b class="en say say-w" data-say="is">is</b> の後ろに <b class="en say say-w" data-say="not">not</b> を置きます。<b class="en say say-w" data-say="not">not</b> は「〜ではない」という意味の言葉です。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="This">This<span class="sub">これは</span></div>
+    <div class="box be say say-w" data-say="is">is<span class="sub">〜です</span></div>
+    <div class="box not say say-w" data-say="not">not<span class="sub">〜ではない</span></div>
+    <div class="box comp say say-w" data-say="a drone">a drone.<span class="sub">ドローン</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="This is not a drone.">This is not a drone.</span> これはドローンではありません。</p>
+    <p><span class="say say-s" data-say="That is not a drone.">That is not a drone.</span> あれはドローンではありません。</p>
+  </div>
+
+  <h3><span class="en">It’s not 〜.</span> の形</h3>
+  <p><b class="en say say-w" data-say="it is">it is</b> は <b class="en say say-w" data-say="it's">it’s</b> と短くできます。<b class="en say say-w" data-say="is">is</b> の <b class="en">i</b> が消えて、代わりに ’ を置きます。その後ろに <b class="en say say-w" data-say="not">not</b> が来ます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="It's">It’s<span class="sub">それは〜です</span></div>
+    <div class="box not say say-w" data-say="not">not<span class="sub">〜ではない</span></div>
+    <div class="box comp say say-w" data-say="a dog">a dog.<span class="sub">犬（1匹）</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="It's not a dog.">It’s not a dog.</span> それは犬ではありません。</p>
+    <p><span class="say say-s" data-say="But it is not sweet.">But it is not sweet.</span> でも、それは甘くありません。</p>
+  </div>
+  <div class="note green">
+    <p class="ttl">短い答えでも使えます</p>
+    <p><b class="en say say-s" data-say="No, it is not.">No, it is not.</b> いいえ、違います。</p>
+    <p><b class="en say say-s" data-say="No, it isn't.">No, it isn’t.</b> と同じ意味です。<b class="en say say-w" data-say="isn't">isn’t</b> の方が、話すときに多く使います。</p>
+  </div>
+</section>
+
+<!-- ===== 5 He / She ===== -->
+<section id="he-she">
+  <h2><span class="en">He is 〜.・She is 〜.</span>（彼は・彼女は）</h2>
+  <p><b class="en say say-w" data-say="he">he</b> は「彼は」、<b class="en say say-w" data-say="she">she</b> は「彼女は」という意味です。どちらも代名詞で、人の名前の代わりに使います。後ろには <b class="en say say-w" data-say="is">is</b> が来ます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="She">She<span class="sub">彼女は</span></div>
+    <div class="box be say say-w" data-say="is">is<span class="sub">〜です</span></div>
+    <div class="box comp say say-w" data-say="my classmate">my classmate.<span class="sub">私のクラスメイト</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="He is a runner.">He is a runner.</span> 彼はランナーです。</p>
+    <p><span class="say say-s" data-say="He is a programmer.">He is a programmer.</span> 彼はプログラマーです。</p>
+    <p><span class="say say-s" data-say="She is a high school student.">She is a high school student.</span> 彼女は高校生です。</p>
+    <p><span class="say say-s" data-say="She's a chef in Texas.">She’s a chef in Texas.</span> 彼女はテキサスで料理人をしています。（<b class="en say say-w" data-say="she's">she’s</b> は <b class="en say say-w" data-say="she is">she is</b> の短縮形です）</p>
+  </div>
+
+  <h3><span class="en">Who is 〜?</span>（だれですか）</h3>
+  <p><b class="en say say-w" data-say="who">who</b> は「だれが」という意味の言葉です。人の名前や、どんな人かを聞くときに使います。</p>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="Who is he?">Who is he?</span> 彼はだれですか。</p>
+    <p><span class="say say-s" data-say="Who is she?">Who is she?</span> 彼女はだれですか。</p>
+    <p><span class="say say-s" data-say="Who is this woman?">Who is this woman?</span> この女性はだれですか。</p>
+    <p><span class="say say-s" data-say="Who's this lady?">Who’s this lady?</span> この女性はだれですか。（<b class="en say say-w" data-say="who's">who’s</b> は <b class="en say say-w" data-say="who is">who is</b> の短縮形です）</p>
+  </div>
+
+  <div class="note green">
+    <p class="ttl"><span class="en">Who</span> と <span class="en">What</span> の後ろの be動詞の決め方</p>
+    <p>答えになる人やものが1人・1つのときは <b class="en say say-w" data-say="is">is</b>、複数のときは <b class="en say say-w" data-say="are">are</b> を使います。</p>
+    <div class="two-col">
+      <div>
+        <p class="ttl"><span class="en">Who</span>（人を聞く）</p>
+        <p>1人：<b class="en say say-s" data-say="Who is she?">Who is she?</b>／<b class="en say say-s" data-say="Who is this woman?">Who is this woman?</b></p>
+        <p>複数：<b class="en say say-s" data-say="Who are they?">Who are they?</b> 彼らはだれですか。</p>
+      </div>
+      <div>
+        <p class="ttl"><span class="en">What</span>（ものを聞く）</p>
+        <p>1つ：<b class="en say say-s" data-say="What is it?">What is it?</b>／<b class="en say say-s" data-say="What is this?">What is this?</b></p>
+        <p>複数：<b class="en say say-s" data-say="What are these?">What are these?</b>（<b class="en say say-w" data-say="these">these</b> は「これら」）</p>
+      </div>
+    </div>
+    <p>答えの文でも同じ be動詞を使います（<b class="en say say-s" data-say="She is">She is 〜.</b>／<b class="en say say-s" data-say="They are">They are 〜.</b>）。迷ったら、まず答えを思い浮かべて、その主語に合う be動詞を選びます。</p>
+  </div>
+
+  <div class="note blue">
+    <p><b class="en say say-w" data-say="this woman">this woman</b> の <b class="en say say-w" data-say="this">this</b> は「この」という意味です。名詞（ものの名前を表す言葉）の前に置くと、<b class="en say say-w" data-say="this">this</b> は「この」、<b class="en say say-w" data-say="that">that</b> は「あの」になります。</p>
+    <p><b class="en say say-s" data-say="I like this brand.">I like this brand.</b> 私はこのブランドが好きです。</p>
+    <p><b class="en say say-s" data-say="Who is that woman?">Who is that woman?</b> あの女性はだれですか。</p>
+  </div>
+
+  <h3><span class="en">Is he 〜?・Is she 〜?</span></h3>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="Is he Kenji?">Is he Kenji?</span> 彼はケンジですか。　<span class="say say-s" data-say="Yes, he is.">Yes, he is.</span> / <span class="say say-s" data-say="No, he isn't.">No, he isn’t.</span></p>
+    <p><span class="say say-s" data-say="Is she Aki?">Is she Aki?</span> 彼女はアキですか。　<span class="say say-s" data-say="Yes, she is.">Yes, she is.</span> / <span class="say say-s" data-say="No, she isn't.">No, she isn’t.</span></p>
+  </div>
+  <p>答えるときは、聞かれた人をそのまま使います。<b class="en say say-w" data-say="he">he</b> で聞かれたら <b class="en say say-w" data-say="he">he</b>、<b class="en say say-w" data-say="she">she</b> で聞かれたら <b class="en say say-w" data-say="she">she</b> で答えます。</p>
+</section>
+
+<!-- ===== 6 What is it?・形容詞 ===== -->
+<section id="what">
+  <h2><span class="en">What is it?</span> と様子を表す言葉</h2>
+  <p><b class="en say say-w" data-say="what">what</b> は「何」という意味の言葉です。ものが何か分からないときに聞きます。</p>
+  <div class="diagram">
+    <div class="box qword say say-w" data-say="What">What<span class="sub">何</span></div>
+    <div class="box be say say-w" data-say="is">is<span class="sub">〜ですか</span></div>
+    <div class="box subj say say-w" data-say="it">it?<span class="sub">それは</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="What is it?">What is it?</span> それは何ですか。</p>
+    <p><span class="say say-s" data-say="It's a banana.">It’s a banana.</span> それはバナナです。</p>
+    <p><span class="say say-s" data-say="What is chawan-mushi?">What is chawan-mushi?</span> 茶わんむしとは何ですか。</p>
+  </div>
+
+  <h3><span class="en">is</span> の後ろに、様子を表す言葉</h3>
+  <p><b class="en say say-w" data-say="is">is</b> の後ろには、ものの名前だけでなく、様子を表す言葉も置けます。様子を表す言葉の品詞は、形容詞です。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="It's">It’s<span class="sub">それは〜です</span></div>
+    <div class="box adj say say-w" data-say="yellow">yellow.<span class="sub">黄色い</span></div>
+  </div>
+  <table>
+    <tr><th>形容詞</th><th>意味</th><th>例文</th></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="yellow">yellow</span></td><td>黄色い</td>
+        <td><b class="en say say-s" data-say="It's yellow.">It’s yellow.</b> それは黄色です。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="sweet">sweet</span></td><td>甘い</td>
+        <td><b class="en say say-s" data-say="It's sweet.">It’s sweet.</b> それは甘いです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="sour">sour</span></td><td>酸っぱい</td>
+        <td><b class="en say say-s" data-say="It's sour.">It’s sour.</b> それは酸っぱいです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="long">long</span></td><td>長い</td>
+        <td><b class="en say say-s" data-say="It's long.">It’s long.</b> それは長いです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="small">small</span></td><td>小さい</td>
+        <td><b class="en say say-s" data-say="It's small.">It’s small.</b> それは小さいです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="round">round</span></td><td>丸い</td>
+        <td><b class="en say say-s" data-say="It's round.">It’s round.</b> それは丸いです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="red">red</span></td><td>赤い</td>
+        <td><b class="en say say-s" data-say="It's red.">It’s red.</b> それは赤いです。</td></tr>
+  </table>
+  <p>質問にするときも、<b class="en say say-w" data-say="is">is</b> を前に出します。</p>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="Is it long?">Is it long?</span> それは長いですか。　<span class="say say-s" data-say="Yes, it is.">Yes, it is.</span> はい、そうです。</p>
+    <p><span class="say say-s" data-say="Is chawan-mushi sweet?">Is chawan-mushi sweet?</span> 茶わんむしは甘いですか。</p>
+    <p><span class="say say-s" data-say="No, but it's delicious.">No, but it’s delicious.</span> いいえ、でもおいしいです。</p>
+  </div>
+</section>
+
+<!-- ===== 7 疑問詞と5W1H ===== -->
+<section id="wh">
+  <h2>疑問詞と5W1H</h2>
+  <p><b class="en"><span class="say say-w" data-say="who">who</span>, <span class="say say-w" data-say="what">what</span>, <span class="say say-w" data-say="when">when</span>, <span class="say say-w" data-say="where">where</span>, <span class="say say-w" data-say="why">why</span>, <span class="say say-w" data-say="how">how</span></b> のような、質問を作る言葉を「疑問詞」と呼びます。疑問詞は、文の最初に置きます。<b class="en say say-s" data-say="Who is she?">Who is she?</b> の <b class="en say say-w" data-say="Who">Who</b> や、<b class="en say say-s" data-say="What is it?">What is it?</b> の <b class="en say say-w" data-say="What">What</b> がそうです。</p>
+  <div class="note pink">
+    <p class="ttl">W で始まる言葉が5つ、H で始まる言葉が1つ</p>
+    <p>合わせて「5W1H」と呼ばれます。聞きたいことに合わせて、疑問詞を選びます。</p>
+    <table>
+      <tr><th>疑問詞</th><th>意味</th><th>例文</th></tr>
+      <tr><td class="en-cell qpink"><span class="say say-w" data-say="who">who</span></td><td>だれが</td>
+          <td><b class="en say say-s" data-say="Who is she?">Who is she?</b> 彼女はだれですか。</td></tr>
+      <tr><td class="en-cell qpink"><span class="say say-w" data-say="what">what</span></td><td>何・どんな</td>
+          <td><b class="en say say-s" data-say="What is it?">What is it?</b> それは何ですか。</td></tr>
+      <tr><td class="en-cell qpink"><span class="say say-w" data-say="when">when</span></td><td>いつ</td>
+          <td><b class="en say say-s" data-say="When do you play tennis?">When do you play tennis?</b> いつテニスをしますか。</td></tr>
+      <tr><td class="en-cell qpink"><span class="say say-w" data-say="where">where</span></td><td>どこ</td>
+          <td><b class="en say say-s" data-say="Where are you from?">Where are you from?</b> どこ出身ですか。</td></tr>
+      <tr><td class="en-cell qpink"><span class="say say-w" data-say="why">why</span></td><td>なぜ</td>
+          <td><b class="en say say-w" data-say="why">why</b> はこれから出てきます。</td></tr>
+      <tr><td class="en-cell qblue"><span class="say say-w" data-say="how">how</span></td><td>どのように・どう</td>
+          <td><b class="en say say-s" data-say="How are you?">How are you?</b> ごきげんいかがですか。</td></tr>
+    </table>
+  </div>
+  <p>人を聞くときは <b class="en say say-w" data-say="who">who</b>、ものを聞くときは <b class="en say say-w" data-say="what">what</b>、時間を聞くときは <b class="en say say-w" data-say="when">when</b>、場所を聞くときは <b class="en say say-w" data-say="where">where</b> を使います。</p>
+</section>
+
+<!-- ===== 8 a と an ===== -->
+<section id="a-an">
+  <h2><span class="en">a</span> と <span class="en">an</span> の使い分け</h2>
+  <p>数えられるものが1つあるときは、名前の前に <b class="en say say-w" data-say="a">a</b> を付けます。「1つの〜」という意味です。</p>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="This is a dog.">This is a dog.</span> これは犬です。</p>
+    <p><span class="say say-s" data-say="This is a horse.">This is a horse.</span> これは馬です。</p>
+    <p><span class="say say-s" data-say="It's a banana.">It’s a banana.</span> それはバナナです。</p>
+  </div>
+
+  <h3>母音の音の前では <span class="en">an</span></h3>
+  <p>次の言葉が、母音の音（ア・イ・ウ・エ・オに近い音）で始まるときは、<b class="en say say-w" data-say="a">a</b> ではなく <b class="en say say-w" data-say="an">an</b> を使います。言いやすくするためです。</p>
+  <table>
+    <tr><th><span class="en">a</span> を使う</th><th><span class="en">an</span> を使う</th></tr>
+    <tr>
+      <td>
+        <span class="line"><b class="en say say-w" data-say="a dog">a dog</b> 犬</span>
+        <span class="line"><b class="en say say-w" data-say="a gorilla">a gorilla</b> ゴリラ</span>
+        <span class="line"><b class="en say say-w" data-say="a zebra">a zebra</b> シマウマ</span>
+        <span class="line"><b class="en say say-w" data-say="a butterfly">a butterfly</b> チョウ</span>
+      </td>
+      <td>
+        <span class="line"><b class="en say say-w" data-say="an ant">an ant</b> アリ</span>
+        <span class="line"><b class="en say say-w" data-say="an elephant">an elephant</b> ゾウ</span>
+        <span class="line"><b class="en say say-w" data-say="an apple">an apple</b> りんご</span>
+      </td>
+    </tr>
+  </table>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="Is this an ant?">Is this an ant?</span> これはアリですか。</p>
+    <p><span class="say say-s" data-say="This is an elephant.">This is an elephant.</span> これはゾウです。</p>
+    <p><span class="say say-s" data-say="It's an apple.">It’s an apple.</span> それはりんごです。</p>
+  </div>
+
+  <h3><span class="en">a / an</span> を付けないもの</h3>
+  <p>食べ物や飲み物のように、1つ・2つと数えないものには、<b class="en say say-w" data-say="a">a</b> や <b class="en say say-w" data-say="an">an</b> を付けません。</p>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="This is yokan.">This is yokan.</span> これはようかんです。</p>
+    <p><span class="say say-s" data-say="This is fruit.">This is fruit.</span> これはくだものです。</p>
+    <p><span class="say say-s" data-say="It's corn.">It’s corn.</span> それはとうもろこしです。</p>
+    <p><span class="say say-s" data-say="This is omurice.">This is omurice.</span> これはオムライスです。</p>
+  </div>
+  <div class="note cream">
+    <p class="ttl">迷ったら、数えられるかを考えましょう</p>
+    <p>犬・馬・バナナ・りんごは、1つ・2つと数えられます。だから <b class="en say say-w" data-say="a">a</b> / <b class="en say say-w" data-say="an">an</b> が付きます。ようかん・くだもの・とうもろこしは、食べ物として数えません。だから付きません。</p>
+  </div>
+</section>
+
+<!-- ===== 9 新しい言葉（動物・食べ物） ===== -->
+<section id="words1">
+  <h2>新しい言葉の一覧（動物・食べ物）</h2>
+  <h3>動物</h3>
+  <div class="words">
+    <div class="pill"><span class="w"><span class="say say-w" data-say="dog">dog</span></span><span>犬</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="horse">horse</span></span><span>馬</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="gorilla">gorilla</span></span><span>ゴリラ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="zebra">zebra</span></span><span>シマウマ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="ant">ant</span></span><span>アリ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="butterfly">butterfly</span></span><span>チョウ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="elephant">elephant</span></span><span>ゾウ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="drone">drone</span></span><span>ドローン</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="Is this a gorilla?">Is this a gorilla?</span> これはゴリラですか。</p>
+    <p><span class="say say-s" data-say="This is a zebra.">This is a zebra.</span> これはシマウマです。</p>
+  </div>
+
+  <h3>食べ物</h3>
+  <div class="words">
+    <div class="pill"><span class="w"><span class="say say-w" data-say="yokan">yokan</span></span><span>ようかん</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="coffee jelly">coffee jelly</span></span><span>コーヒーゼリー</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="cookies">cookies</span></span><span>クッキー</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="Napolitan">Napolitan</span></span><span>ナポリタン</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="omurice">omurice</span></span><span>オムライス</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="curry">curry</span></span><span>カレー</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="udon">udon</span></span><span>うどん</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="deep-fried tofu">deep-fried tofu</span></span><span>油揚げ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="fruit">fruit</span></span><span>くだもの</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="vegetable">vegetable</span></span><span>野菜</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="banana">banana</span></span><span>バナナ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="cherry">cherry</span></span><span>さくらんぼ</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="apple">apple</span></span><span>りんご</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="tomato">tomato</span></span><span>トマト</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="lemon">lemon</span></span><span>レモン</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="corn">corn</span></span><span>とうもろこし</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="This is a vegetable.">This is a vegetable.</span> これは野菜です。</p>
+    <p><span class="say say-s" data-say="It's a cherry.">It’s a cherry.</span> それはさくらんぼです。</p>
+    <p><span class="say say-s" data-say="It's a tomato.">It’s a tomato.</span> それはトマトです。</p>
+  </div>
+</section>
+
+<!-- ===== 10 新しい言葉（人）・紹介 ===== -->
+<section id="words2">
+  <h2>新しい言葉の一覧（人）</h2>
+  <div class="words">
+    <div class="pill"><span class="w"><span class="say say-w" data-say="woman">woman</span></span><span>女性</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="man">man</span></span><span>男性</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="boy">boy</span></span><span>男の子</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="lady">lady</span></span><span>女性</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="classmate">classmate</span></span><span>クラスメイト</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="cook">cook</span></span><span>料理人</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="chef">chef</span></span><span>料理人</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="runner">runner</span></span><span>ランナー</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="singer">singer</span></span><span>歌手</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="programmer">programmer</span></span><span>プログラマー</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="student">student</span></span><span>生徒・学生</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="uncle">uncle</span></span><span>おじ</span></div>
+  </div>
+  <div class="sent-lines">
+    <p><span class="say say-s" data-say="He is a boy.">He is a boy.</span> 彼は男の子です。</p>
+    <p><span class="say say-s" data-say="He is a man.">He is a man.</span> 彼は男性です。</p>
+    <p><span class="say say-s" data-say="She is a woman.">She is a woman.</span> 彼女は女性です。</p>
+  </div>
+
+  <h2 style="margin-top:44px">人の紹介の言い方</h2>
+  <p>人を紹介するときは、まず <b class="en say say-s" data-say="This is">This is 〜.</b> で「こちらは〜です」と言って、次に <b class="en say say-s" data-say="He is">He is 〜.</b> / <b class="en say say-s" data-say="She is">She is 〜.</b> で、その人がどんな人かを足します。</p>
+  <div class="note pink">
+    <p><b class="en say say-s" data-say="This is my uncle.">This is my uncle.</b> <b class="en say say-s" data-say="He is a programmer.">He is a programmer.</b><br>
+    こちらは私のおじです。彼はプログラマーです。</p>
+    <p><b class="en say say-s" data-say="This is my sister.">This is my sister.</b> <b class="en say say-s" data-say="She is a high school student.">She is a high school student.</b><br>
+    こちらは私の姉（妹）です。彼女は高校生です。</p>
+  </div>
+
+  <h3>名前の後ろに、説明を足す形</h3>
+  <p>名前の後ろに「,」（カンマ）を置いて、説明を足すこともできます。枠の中は、ひとかたまりです。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="She">She<span class="sub">彼女は</span></div>
+    <div class="box be say say-w" data-say="is">is<span class="sub">〜です</span></div>
+    <div class="box comp say say-w" data-say="Rami">Rami,<span class="sub">ラミ</span></div>
+    <div class="chunk-single">
+      <div class="box comp say say-w" data-say="a famous cook">a famous cook.<span class="sub">有名な料理人</span></div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="She is Rami, a famous cook.">She is Rami, a famous cook.</span> 彼女は有名な料理人のラミです。</p>
+</section>
+
+<!-- ===== 11 練習 ===== -->
+<section id="practice">
+  <h2>練習</h2>
+  <p>（　）に入る言葉を書いてみましょう。答えは下の「答えを見る」を押すと開きます。</p>
+  <p class="q"><span class="num">1</span><span><b class="en">This</b> （<span class="blank"></span>） <b class="en">a horse.</b> これは馬です。</span></p>
+  <p class="q"><span class="num">2</span><span>（<span class="blank"></span>） <b class="en">is a drone.</b> あれはドローンです。</span></p>
+  <p class="q"><span class="num">3</span><span>（<span class="blank"></span>） <b class="en">this a dog?</b> これは犬ですか。</span></p>
+  <p class="q"><span class="num">4</span><span>3の質問に「いいえ」で答えましょう。<b class="en">No, it</b> （<span class="blank"></span>）.</span></p>
+  <p class="q"><span class="num">5</span><span><b class="en">This is</b> （<span class="blank"></span>） <b class="en">ant.</b> これはアリです。</span></p>
+  <p class="q"><span class="num">6</span><span><b class="en">This is</b> （<span class="blank"></span>） <b class="en">yokan.</b> の（　）には何が入りますか。何も入らないときは × を書きましょう。これはようかんです。</span></p>
+  <p class="q"><span class="num">7</span><span>（<span class="blank"></span>） <b class="en">is she?</b> 彼女はだれですか。</span></p>
+  <p class="q"><span class="num">8</span><span><b class="en">He</b> （<span class="blank"></span>） <b class="en">a programmer.</b> 彼はプログラマーです。</span></p>
+  <p class="q"><span class="num">9</span><span>並べ替えましょう。（<b class="en">it / What / is</b>）<br><span class="blank long"></span> それは何ですか。</span></p>
+  <p class="q"><span class="num">10</span><span><b class="en">It’s</b> （<span class="blank"></span>）. それは黄色です。</span></p>
+
+  <details class="answer">
+    <summary>答えを見る</summary>
+    <div class="ans">
+      <b>答え</b>　
+      1. <b class="en say say-w" data-say="is">is</b>　
+      2. <b class="en say say-w" data-say="That">That</b>　
+      3. <b class="en say say-w" data-say="Is">Is</b>　
+      4. <b class="en say say-w" data-say="isn't">isn’t</b>　
+      5. <b class="en say say-w" data-say="an">an</b>　
+      6. ×（何も入りません）　
+      7. <b class="en say say-w" data-say="Who">Who</b>　
+      8. <b class="en say say-w" data-say="is">is</b>　
+      9. <b class="en say say-s" data-say="What is it?">What is it?</b>　
+      10. <b class="en say say-w" data-say="yellow">yellow</b>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 12 紹介・チェック ===== -->
+<section id="present">
+  <h2>人やものを紹介しよう</h2>
+  <p>型に言葉を入れて、家族や友だち、近くのものを英語で紹介してみましょう。言葉は9・10ページの一覧から選べます。</p>
+  <div class="template">
+    <div><span class="say say-s" data-say="Hello, everyone.">Hello, everyone.</span></div>
+    <div><span class="say say-s" data-say="This is my">This is my</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="He is">He is</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="She is">She is</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="This is">This is</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="It's">It’s</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="Thank you.">Thank you.</span></div>
+  </div>
+  <p style="margin-top:16px">例：<b class="en say say-s" data-say="Hello, everyone.">Hello, everyone.</b> <b class="en say say-s" data-say="This is my uncle.">This is my uncle.</b> <b class="en say say-s" data-say="He is a programmer.">He is a programmer.</b> <b class="en say say-s" data-say="This is fruit.">This is fruit.</b> <b class="en say say-s" data-say="It's yellow.">It’s yellow.</b> <b class="en say say-s" data-say="It's sweet.">It’s sweet.</b> <b class="en say say-s" data-say="Thank you.">Thank you.</b><br>
+  みなさん、こんにちは。こちらは私のおじです。彼はプログラマーです。これはくだものです。それは黄色です。それは甘いです。ありがとうございました。</p>
+
+  <h3>チェックリスト</h3>
+  <ul class="check">
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="This is">This is 〜.</b> と <b class="en say say-s" data-say="That is">That is 〜.</b> の使い分けが分かる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Is this">Is this 〜?</b> と聞いて、<b class="en say say-s" data-say="Yes, it is.">Yes, it is.</b> / <b class="en say say-s" data-say="No, it isn't.">No, it isn’t.</b> と答えられる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="not">not</b> を使って「〜ではありません」と言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="He is">He is 〜.</b> / <b class="en say say-s" data-say="She is">She is 〜.</b> で人を紹介できる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Who is">Who is 〜?</b> と <b class="en say say-s" data-say="What is it?">What is it?</b> で聞ける</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="a">a</b> と <b class="en say say-w" data-say="an">an</b> の使い分けと、付けないものが分かる</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="It's yellow.">It’s yellow.</b> のように、様子を言える</span></li>
+  </ul>
+  <div class="note green">
+    <p>ここまでできたら、Program 4 は終わりです。書いた文を声に出して読んでみましょう。</p>
+  </div>
+</section>
+
+<footer>
+  <span>Program 4 説明書（教科書 p.52〜60）</span>
+  <span>ver9・HTML版</span>
+</footer>
+
+</main>
+<script>
+(function () {
+  /* 録音アプリの音声ファイル（英語 → ファイル名）。辞書にない英語は読み上げに落とす */
+  var AUDIO = {"But it is not sweet.": "a801-but-it-is-not-sweet.mp3", "He is a boy.": "a718-he-is-a-boy.mp3", "He is a man.": "a720-he-is-a-man.mp3", "He is a programmer.": "a844-he-is-a-programmer.mp3", "He is a runner.": "a711-he-is-a-runner.mp3", "Hello, everyone.": "a573-hello-everyone.mp3", "How are you?": "a2382-how-are-you.mp3", "I like this brand.": "a671-i-like-this-brand.mp3", "Is": "a532-is.mp3", "Is chawan-mushi sweet?": "a791-is-chawan-mushi-sweet.mp3", "Is he Kenji?": "a724-is-he-kenji.mp3", "Is it long?": "a808-is-it-long.mp3", "Is she Aki?": "a691-is-she-aki.mp3", "Is that a drone?": "a840-is-that-a-drone.mp3", "Is that yokan too?": "a660-is-that-yokan-too.mp3", "Is this a dog?": "a678-is-this-a-dog.mp3", "Is this a gorilla?": "a695-is-this-a-gorilla.mp3", "Is this an ant?": "a699-is-this-an-ant.mp3", "It's": "a663-its.mp3", "It's a banana.": "a812-its-a-banana.mp3", "It's a cherry.": "a819-its-a-cherry.mp3", "It's a tomato.": "a826-its-a-tomato.mp3", "It's an apple.": "a822-its-an-apple.mp3", "It's coffee jelly.": "a666-its-coffee-jelly.mp3", "It's corn.": "a833-its-corn.mp3", "It's long.": "a831-its-long.mp3", "It's not a dog.": "a683-its-not-a-dog.mp3", "It's red.": "a816-its-red.mp3", "It's round.": "a821-its-round.mp3", "It's small.": "a817-its-small.mp3", "It's sour.": "a828-its-sour.mp3", "It's sweet.": "a806-its-sweet.mp3", "It's yellow.": "a805-its-yellow.mp3", "Napolitan": "a727-napolitan.mp3", "No, but it's delicious.": "a792-no-but-its-delicious.mp3", "No, he isn't.": "a726-no-he-isnt.mp3", "No, it is not.": "a841-no-it-is-not.mp3", "No, it isn't.": "a662-no-it-isnt.mp3", "No, she isn't.": "a693-no-she-isnt.mp3", "Rami": "a675-rami.mp3", "She": "a613-she.mp3", "She is Rami, a famous cook.": "a677-she-is-rami-a-famous-cook.mp3", "She is a high school student.": "a846-she-is-a-high-school-student.mp3", "She is a woman.": "a721-she-is-a-woman.mp3", "She's a chef in Texas.": "a774-shes-a-chef-in-texas.mp3", "Thank you.": "a587-thank-you.mp3", "That": "a659-that.mp3", "That is a drone.": "a836-that-is-a-drone.mp3", "That is not a drone.": "a838-that-is-not-a-drone.mp3", "Then is it a horse?": "a680-then-is-it-a-horse.mp3", "This": "a107-this.mp3", "This is a horse.": "a682-this-is-a-horse.mp3", "This is a vegetable.": "a824-this-is-a-vegetable.mp3", "This is a zebra.": "a705-this-is-a-zebra.mp3", "This is an elephant.": "a708-this-is-an-elephant.mp3", "This is fruit.": "a803-this-is-fruit.mp3", "This is my sister.": "a845-this-is-my-sister.mp3", "This is my uncle.": "a842-this-is-my-uncle.mp3", "This is not a drone.": "a837-this-is-not-a-drone.mp3", "This is omurice.": "a735-this-is-omurice.mp3", "This is yokan.": "a657-this-is-yokan.mp3", "What": "a430-what.mp3", "What is chawan-mushi?": "a794-what-is-chawan-mushi.mp3", "What is it?": "a783-what-is-it.mp3", "Where are you from?": "a023-where-are-you-from.mp3", "Who": "a672-who.mp3", "Who is he?": "a722-who-is-he.mp3", "Who is she?": "a689-who-is-she.mp3", "Who is that woman?": "a847-who-is-that-woman.mp3", "Who is this woman?": "a674-who-is-this-woman.mp3", "Who's this lady?": "a768-whos-this-lady.mp3", "Yes, he is.": "a725-yes-he-is.mp3", "Yes, it is.": "a681-yes-it-is.mp3", "Yes, she is.": "a692-yes-she-is.mp3", "a": "a032-a.mp3", "an": "a619-an.mp3", "ant": "a698-ant.mp3", "apple": "a620-apple.mp3", "are": "a015-are.mp3", "banana": "a811-banana.mp3", "boy": "a717-boy.mp3", "butterfly": "a700-butterfly.mp3", "chef": "a772-chef.mp3", "cherry": "a818-cherry.mp3", "classmate": "a715-classmate.mp3", "cook": "a251-cook.mp3", "cookies": "a668-cookies.mp3", "corn": "a832-corn.mp3", "curry": "a478-curry.mp3", "dog": "a201-dog.mp3", "drone": "a834-drone.mp3", "elephant": "a702-elephant.mp3", "fruit": "a802-fruit.mp3", "gorilla": "a694-gorilla.mp3", "he": "a709-he.mp3", "horse": "a679-horse.mp3", "how": "a314-how.mp3", "is": "a532-is.mp3", "isn't": "a661-isnt.mp3", "it": "a636-it.mp3", "it is": "a1933-it-is.mp3", "it's": "a663-its.mp3", "lady": "a767-lady.mp3", "lemon": "a829-lemon.mp3", "long": "a807-long.mp3", "man": "a719-man.mp3", "not": "a008-not.mp3", "omurice": "a734-omurice.mp3", "programmer": "a843-programmer.mp3", "red": "a815-red.mp3", "round": "a820-round.mp3", "runner": "a710-runner.mp3", "she": "a613-she.mp3", "she's": "a769-shes.mp3", "singer": "a713-singer.mp3", "small": "a628-small.mp3", "sour": "a827-sour.mp3", "student": "a033-student.mp3", "sweet": "a790-sweet.mp3", "that": "a659-that.mp3", "then": "a423-then.mp3", "these": "a1208-these.mp3", "this": "a107-this.mp3", "tomato": "a825-tomato.mp3", "udon": "a743-udon.mp3", "uncle": "a462-uncle.mp3", "vegetable": "a823-vegetable.mp3", "what": "a430-what.mp3", "when": "a217-when.mp3", "where": "a022-where.mp3", "who": "a672-who.mp3", "who's": "a766-whos.mp3", "why": "a1052-why.mp3", "woman": "a673-woman.mp3", "yellow": "a804-yellow.mp3", "yokan": "a656-yokan.mp3", "zebra": "a696-zebra.mp3"};
+  var AUDIO_BASE = "https://sophie-mm.github.io/my-voice-english-trial/audio/";
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  var current = null;
+  var player = null;
+  function stopAll() {
+    if (player) { try { player.pause(); } catch (e) {} player = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (current) current.classList.remove('playing');
+    current = null;
+  }
+  function speak(el, text) {
+    if (!window.speechSynthesis) { el.classList.remove('playing'); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = function () { el.classList.remove('playing'); if (current === el) current = null; };
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    stopAll();
+    current = el;
+    el.classList.add('playing');
+    var file = AUDIO[text];
+    if (file) {
+      player = new Audio(AUDIO_BASE + file);
+      player.onended = function () { el.classList.remove('playing'); if (current === el) current = null; player = null; };
+      player.onerror = function () { player = null; speak(el, text); };
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { player = null; speak(el, text); });
+    } else {
+      speak(el, text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
