@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 1 HTML試作</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px;
+    line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en, .en-b { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 {
+    color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px;
+    padding-bottom: 8px; border-bottom: 4px solid #f2b6c4;
+  }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+
+  /* ---- 音声マーク ---- */
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  /* 単語：マークなし。単語そのものを押すと鳴る */
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  /* 文：マークは文頭 */
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+
+  /* ---- 表紙 ---- */
+  .paw { font-size: 44px; line-height: 1; color: #f2a0b5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  .badge.rose { background: #9e3d5e; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+
+  /* ---- カード・箱 ---- */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .card.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .note.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .note h3 { margin-top: 0; }
+  .small { color: #6b7a85; font-size: 16px; }
+
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 4px 2px; margin-right: 18px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff;
+    font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none;
+  }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+
+  /* ---- 文の組み立て図の箱 ---- */
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box {
+    border: 2.5px solid; border-radius: 14px; padding: 8px 20px;
+    font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; min-height: 58px;
+  }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; }
+  .box.subj { background: #d9ecfa; border-color: #7fb3d9; }
+  .box.be   { background: #fde3ea; border-color: #e88aa5; }
+  .box.comp { background: #e2f2d8; border-color: #8fbf6f; }
+  .box.not  { background: #fdf0c2; border-color: #e3c15e; }
+  .box.prep { background: #e9e2f7; border-color: #b39ddb; }
+  .box.say-w { margin: 0; }
+  .op { align-self: center; font-size: 24px; font-weight: 700; color: #9e3d5e; }
+  .punct { align-self: center; font-size: 26px; font-weight: 700; }
+  .sent-line { font-size: 21px; margin: 6px 0 18px; }
+  .sent-line .say-s { color: #174a66; font-weight: 700; }
+
+  /* かたまりの外枠（I'm good at / I'm a fan of） */
+  .chunk-row { display: flex; align-items: center; flex-wrap: wrap; margin: 18px 0 4px; }
+  .chunk-row .i-box { border-radius: 14px 0 0 14px; padding-right: 6px; position: relative; z-index: 1; }
+  .chunk {
+    border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 12px;
+    display: flex; gap: 10px; align-items: stretch; margin-left: -16px;
+  }
+  .chunk .box.m-box { border-radius: 0 14px 14px 0; padding-left: 8px; }
+  .chunk-row .after { margin-left: 12px; }
+  .chunk-label { color: #9e3d5e; font-weight: 700; margin: 2px 0 10px 56px; }
+
+  /* 質問の矢印図 */
+  .arrow-diagram { max-width: 400px; margin: 18px 0 8px; }
+  .arrow-row { display: grid; grid-template-columns: 1.15fr 0.95fr 1.15fr auto; gap: 10px; align-items: stretch; }
+  .arrow-row .box { padding: 8px 6px; }
+  .arrow-mid { position: relative; height: 66px; }
+  .arrow-mid svg { position: absolute; inset: 0; width: calc(100% - 34px); height: 100%; overflow: visible; }
+  .arrow-mid .lbl { position: absolute; left: 57%; top: 26px; color: #9e3d5e; font-weight: 700; white-space: nowrap; }
+
+  /* ---- 表 ---- */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+  .note table th, .note table td { border-color: #d8e4ec; }
+  .note.pink table th { background: #e8f2f8; }
+  .note.pink table td { background: #fff7f9; }
+
+  /* ---- 練習・発表・チェック ---- */
+  .q { display: flex; align-items: baseline; gap: 4px; margin: 0 0 14px; font-size: 20px; }
+  .q .num { align-self: center; }
+  .blank { display: inline-block; min-width: 74px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  .blank.long { min-width: 190px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 18px 22px 10px; font-size: 24px; line-height: 2.0; color: #174a66; font-weight: 700; }
+  .template .blank { min-width: 200px; }
+  .steps p { display: flex; align-items: baseline; margin-bottom: 12px; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .box { font-size: 21px; padding: 7px 13px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk { padding: 10px 8px; gap: 7px; }
+    .chunk-row .after { margin-left: 8px; }
+    .chunk-label { margin-left: 40px; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .template { font-size: 20px; padding: 14px 16px 8px; }
+    .template .blank { min-width: 130px; }
+    .blank.long { min-width: 140px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow-mid .lbl { left: 54%; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== 表紙 ===== -->
+<header>
+  <div class="paw"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges">
+    <span class="badge navy">教科書 p.22〜28</span>
+    <span class="badge pink">ver9</span>
+    <span class="badge rose">HTML試作</span>
+  </div>
+  <h1>Program 1 説明書<br>自分のことを言ってみよう</h1>
+  <p class="lead">名前・出身・年齢・クラス・性格・得意なこと。<br>
+  この Program では、以下のような文が理解でき、自分のことを英語で言ったり、相手に聞いたりできるようになります。</p>
+  <div class="cards">
+    <div class="card pink">
+      <span class="sent say say-s" data-say="I'm Mao.">I’m Mao.</span>
+      私はマオです。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="I'm from Brazil.">I’m from Brazil.</span>
+      私はブラジル出身です。
+    </div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc">
+    <h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／文の組み立て</a>
+    <a href="#short"><b>3</b>短くする形（短縮形）／「〜ではありません」</a>
+    <a href="#question"><b>4</b>質問の作り方</a>
+    <a href="#from"><b>5</b>出身</a>
+    <a href="#age"><b>6</b>年齢／「a」の付く文</a>
+    <a href="#personality"><b>7</b>性格・得意なこと・ファン</a>
+    <a href="#class"><b>8</b>クラスと会話の決まり文句</a>
+    <a href="#practice"><b>9</b>練習</a>
+    <a href="#present"><b>10</b>発表してみよう（p.28）／チェックリスト</a>
+  </nav>
+</header>
+
+<!-- ===== 2 地図・文の組み立て ===== -->
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">名前</span>
+      <span class="sent say say-s" data-say="I'm Mao.">I’m Mao.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">出身</span>
+      <span class="sent say say-s" data-say="I'm from Brazil.">I’m from Brazil.</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">年齢</span>
+      <span class="sent say say-s" data-say="I'm thirteen years old.">I’m thirteen years old.</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">クラス</span>
+      <span class="sent say say-s" data-say="I'm in 1-B.">I’m in 1-B.</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">性格・得意なこと</span>
+      <span class="sent"><span class="say say-s" data-say="I'm kind.">I’m kind.</span> <span class="say say-s" data-say="I'm good at math.">I’m good at math.</span></span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">ファンであること</span>
+      <span class="sent say say-s" data-say="I'm a fan of soccer.">I’m a fan of soccer.</span></div>
+  </div>
+  <p>そして、相手に <b class="en say say-s" data-say="Are you Jun?">Are you Jun?</b>（あなたはジュンですか）と聞いて、<b class="en say say-s" data-say="Yes, I am.">Yes, I am.</b> と答えることもできます。最後は、自分の自己紹介を発表します（教科書 p.28）。</p>
+
+  <h2 style="margin-top:44px">文の組み立て図</h2>
+  <p>まず言葉の説明です。「主語」とは、文の中で「だれが・なにが」にあたる部分です。「be動詞」とは、<b class="en say say-w" data-say="am">am</b> や <b class="en say say-w" data-say="are">are</b> のことで、「〜です」という意味をつなぐ働きをします。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">だれが（私は）</span></div>
+    <div class="box be say say-w" data-say="am">am<span class="sub">〜です</span></div>
+    <div class="box comp say say-w" data-say="Mao">Mao.<span class="sub">なに（マオ）</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I am Mao.">I am Mao.</span> 私はマオです。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="You">You<span class="sub">だれが（あなたは）</span></div>
+    <div class="box be say say-w" data-say="are">are<span class="sub">〜です</span></div>
+    <div class="box comp say say-w" data-say="Jun">Jun.<span class="sub">なに（ジュン）</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="You are Jun.">You are Jun.</span> あなたはジュンです。</p>
+  <div class="note cream">
+    <p><b>大事な決まり</b>：主語が <b class="en say say-w" data-say="I">I</b>（私は）のときは、<b class="en say say-w" data-say="am">am</b> を、主語が <b class="en say say-w" data-say="You">You</b>（あなたは、あなたたちは）のときは、<b class="en say say-w" data-say="are">are</b> を使います。</p>
+    <p class="small">読み方：am は「アム」、are は「アー」に近い音です。</p>
+  </div>
+</section>
+
+<!-- ===== 3 短縮形・not ===== -->
+<section id="short">
+  <h2>短くする形（短縮形）</h2>
+  <p>英語では、よく使う組み合わせを短くすることがあります。意味は同じです。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I</div><span class="op">+</span>
+    <div class="box be say say-w" data-say="am">am</div><span class="op">→</span>
+    <div class="box prep say say-w" data-say="I'm">I’m</div>
+  </div>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="you">you</div><span class="op">+</span>
+    <div class="box be say say-w" data-say="are">are</div><span class="op">→</span>
+    <div class="box prep say say-w" data-say="you're">you’re</div>
+  </div>
+  <p>消えた文字の代わりに ’（アポストロフィ）という記号を置きます。</p>
+  <div class="cards">
+    <div class="card blue">
+      <span class="sent say say-s" data-say="I'm Felipe.">I’m Felipe.</span>
+      私はフェリペです。
+    </div>
+    <div class="card blue">
+      <span class="sent say say-s" data-say="Oh, you are Mao.">Oh, you are Mao.</span>
+      ああ、あなたはマオですね。
+    </div>
+  </div>
+  <div class="note pink">
+    <h3>大文字の決まり</h3>
+    <ul>
+      <li>文の最初の文字は大文字にします。</li>
+      <li><b class="en say say-w" data-say="I">I</b>（私）は、文のどこにあってもいつも大文字です。</li>
+      <li>人の名前は最初の文字が大文字です。<b class="en"><span class="say say-w" data-say="Mao">Mao</span>, <span class="say say-w" data-say="Jun">Jun</span>, <span class="say say-w" data-say="Emily">Emily</span>, <span class="say say-w" data-say="Daniel">Daniel</b></li>
+      <li>国や市の名前も最初の文字が大文字です。<b class="en"><span class="say say-w" data-say="Brazil">Brazil</span>, <span class="say say-w" data-say="Japan">Japan</span>, <span class="say say-w" data-say="Osaka">Osaka</b></li>
+    </ul>
+  </div>
+
+  <h2 style="margin-top:44px">「〜ではありません」</h2>
+  <p><b class="en say say-w" data-say="not">not</b> は「〜ではない」という意味です。<b class="en say say-w" data-say="am">am</b> や <b class="en say say-w" data-say="are">are</b> の<b>すぐ後ろ</b>に入れます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I</div>
+    <div class="box be say say-w" data-say="am">am</div>
+    <div class="box not say say-w" data-say="not">not</div>
+    <div class="box comp say say-w" data-say="Mao">Mao.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I'm not Mao.">I’m not Mao.</span> 私はマオではありません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You are not Jun.">You are not Jun.</span> あなたはジュンではありません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Oh, you're not from this city.">Oh, you’re not from this city.</span> ああ、あなたはこの市の出身ではないんですね。</p>
+  <div class="note cream">
+    <p>短い形でも同じです。<b class="en say say-s" data-say="I'm not">I’m not</b> の <b class="en say say-w" data-say="not">not</b> は、<b class="en say say-w" data-say="am">am</b> の後ろにあります。入れる場所は変わりません。</p>
+  </div>
+</section>
+
+<!-- ===== 4 質問 ===== -->
+<section id="question">
+  <h2>質問の作り方</h2>
+  <p>「疑問文」とは、相手にたずねる文のことです。作り方は簡単で、<b class="en say say-w" data-say="are">are</b> を文の前に出します。最後には ? を付けます。</p>
+  <div class="arrow-diagram">
+    <div class="arrow-row">
+      <div class="box subj say say-w" data-say="You">You</div>
+      <div class="box be say say-w" data-say="are">are</div>
+      <div class="box comp say say-w" data-say="Jun">Jun</div>
+      <span class="punct">.</span>
+    </div>
+    <div class="arrow-mid" aria-hidden="true">
+      <svg viewBox="0 0 340 58" preserveAspectRatio="none">
+        <defs>
+          <marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" fill="#9e3d5e"></path>
+          </marker>
+        </defs>
+        <path d="M178,2 C178,42 98,32 64,48" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path>
+        <circle cx="178" cy="3" r="4.5" fill="#9e3d5e"></circle>
+      </svg>
+      <span class="lbl"><span class="en">are</span> が前へ出る</span>
+    </div>
+    <div class="arrow-row">
+      <div class="box be say say-w" data-say="Are">Are</div>
+      <div class="box subj say say-w" data-say="you">you</div>
+      <div class="box comp say say-w" data-say="Jun">Jun</div>
+      <span class="punct">?</span>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Are you Jun?">Are you Jun?</span> あなたはジュンですか。</p>
+  <div class="cards">
+    <div class="card green">
+      <span class="sent say say-s" data-say="Yes, I am.">Yes, I am.</span>
+      はい、そうです。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="No, I'm not.">No, I’m not.</span>
+      いいえ、違います。
+    </div>
+  </div>
+  <p>答えるときは、自分のことなので <b class="en say say-s" data-say="I am">I am</b> に戻ります。ここが一番のポイントです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Are you from Australia?">Are you from Australia?</span> あなたはオーストラリア出身ですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Are you a new student?">Are you a new student?</span> あなたは新しい生徒ですか。</p>
+  <div class="note green">
+    <p>質問は <b class="en say say-s" data-say="Are you">Are you 〜?</b>、答えは <b class="en say say-s" data-say="Yes, I am.">Yes, I am.</b> か <b class="en say say-s" data-say="No, I'm not.">No, I’m not.</b>。この3つを声に出して言ってみましょう。</p>
+  </div>
+  <h3>会話で使ってみよう</h3>
+  <div class="cards">
+    <div class="card blue">
+      <span class="sent say say-s" data-say="Are you Sawawa?">Are you Sawawa?</span>
+      <span class="sent say say-s" data-say="Yes, I am. I'm Sawawa.">Yes, I am. I’m Sawawa.</span>
+      あなたはサワワですか。はい、そうです。私はサワワです。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="Are you Sawawa?">Are you Sawawa?</span>
+      <span class="sent say say-s" data-say="No, I'm not. I'm Saki.">No, I’m not. I’m Saki.</span>
+      あなたはサワワですか。いいえ、違います。私はサキです。
+    </div>
+  </div>
+  <p>「いいえ」のときは、自分の名前を続けて言うと、相手に伝わりやすくなります。</p>
+</section>
+
+<!-- ===== 5 出身 ===== -->
+<section id="from">
+  <h2>出身を言う・聞く</h2>
+  <p><b class="en say say-w" data-say="from">from</b> は「〜から」という意味です。出身を言うときは、<b class="en say say-w" data-say="from">from</b> の後ろに国や市の名前を置きます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I'm">I’m<span class="sub">私は</span></div>
+    <div class="box be say say-w" data-say="from">from<span class="sub">〜から来た</span></div>
+    <div class="box comp say say-w" data-say="Brazil">Brazil<span class="sub">ブラジル</span></div>
+  </div>
+  <p>私はブラジルから来ました＝ブラジル出身です。<b class="en say say-w" data-say="from">from</b> は場所の名前の前に置きます。</p>
+  <p class="sent-line" style="font-size:24px"><span class="say say-s" data-say="Where are you from?">Where are you from?</span> あなたはどこの出身ですか。</p>
+  <p><b class="en say say-w" data-say="Where">Where</b> は「どこ」という意味で、文の最初に置きます。</p>
+  <table>
+    <tr><th>国・市</th><th>意味</th><th>国・市</th><th>意味</th></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="Japan">Japan</span></td><td>日本</td>
+        <td class="en-cell"><span class="say say-w" data-say="Brazil">Brazil</span></td><td>ブラジル</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="Australia">Australia</span></td><td>オーストラリア</td>
+        <td class="en-cell"><span class="say say-w" data-say="Canada">Canada</span></td><td>カナダ</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="the U.S.">the U.S.</span></td><td>アメリカ</td>
+        <td class="en-cell"><span class="say say-w" data-say="the U.K.">the U.K.</span></td><td>イギリス</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="Osaka">Osaka</span></td><td>大阪</td>
+        <td class="en-cell"><span class="say say-w" data-say="New York">New York</span> / <span class="say say-w" data-say="Saitama City">Saitama City</span></td><td>ニューヨーク／さいたま市</td></tr>
+  </table>
+  <h3>会話で使ってみよう</h3>
+  <p class="sent-line"><span class="say say-s" data-say="Are you from Japan?">Are you from Japan?</span>　<span class="say say-s" data-say="Yes, I am.">Yes, I am.</span></p>
+  <p class="sent-line"><span class="say say-s" data-say="Where are you from?">Where are you from?</span>　<span class="say say-s" data-say="I'm from Osaka.">I’m from Osaka.</span></p>
+  <p class="sent-line"><span class="say say-s" data-say="I'm from New York.">I’m from New York.</span>　<span class="say say-s" data-say="I'm from Saitama City.">I’m from Saitama City.</span></p>
+  <div class="note green">
+    <p>国でも市でも、言い方は同じです。<b class="en say say-s" data-say="I'm from">I’m from ____.</b> の空らんに、自分の出身を入れましょう。</p>
+  </div>
+  <div class="note cream">
+    <p><b class="en say say-w" data-say="the U.S.">the U.S.</b> と <b class="en say say-w" data-say="the U.K.">the U.K.</b> には、前に <b class="en say say-w" data-say="the">the</b> が付きます。この2つは、<b class="en say say-w" data-say="the">the</b> ごと覚えてしまいましょう。</p>
+  </div>
+  <h3>自分の出身を書いてみよう</h3>
+  <div class="note blue">
+    <p class="sent-line" style="font-size:24px"><span class="say say-s" data-say="I'm from">I’m from</span> <span class="blank long"></span>.</p>
+    <p class="sent-line" style="font-size:24px"><span class="say say-s" data-say="Where are you from?">Where are you from?</span></p>
+    <p>2つ目の文は、相手に聞くときの文です。声に出して読みましょう。</p>
+  </div>
+</section>
+
+<!-- ===== 6 年齢・a ===== -->
+<section id="age">
+  <h2>年齢を言う</h2>
+  <p>年齢は、数字の後ろに <b class="en say say-w" data-say="years old">years old</b> を付けます。「〜歳です」という言い方です。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I'm">I’m</div>
+    <div class="box not say say-w" data-say="thirteen">thirteen</div>
+    <div class="box comp say say-w" data-say="years old">years old.</div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I'm thirteen years old.">I’m thirteen years old.</span> 私は13歳です。</p>
+  <table>
+    <tr><th>英語</th><th>年齢</th><th>英語</th><th>年齢</th></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="thirteen">thirteen</span></td><td>13歳</td>
+        <td class="en-cell"><span class="say say-w" data-say="fifteen">fifteen</span></td><td>15歳</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="seventeen">seventeen</span></td><td>17歳</td>
+        <td class="en-cell"><span class="say say-w" data-say="forty">forty</span></td><td>40歳</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="forty-one">forty-one</span></td><td>41歳</td>
+        <td class="en-cell"><span class="say say-w" data-say="thirty">thirty</span></td><td>30歳（下の注意へ）</td></tr>
+  </table>
+  <div class="note pink">
+    <h3>聞き間違えに注意</h3>
+    <table>
+      <tr><th>英語</th><th>意味</th><th>聞くポイント</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="thirteen">thirteen</span></td><td>13</td><td>終わりの「ティーン」を強く、長めに</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="thirty">thirty</span></td><td>30</td><td>最初の「サー」を強く、短く終わる</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="fourteen">fourteen</span></td><td>14</td><td>終わりの「ティーン」を強く、長めに</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="forty">forty</span></td><td>40</td><td>最初の「フォー」を強く、短く終わる</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="forty-one">forty-one</span></td><td>41</td><td><span class="en">forty</span> の後ろに <span class="en">one</span> が付く。<span class="en">fourteen</span>（14）と間違えない</td></tr>
+    </table>
+    <p>強く読む場所で、13歳か30歳か、14歳か40歳かが変わります。</p>
+    <p>数字については、教科書の141ページにありますので、一度確認しましょう。</p>
+  </div>
+
+  <h2 style="margin-top:44px">「a」の付く文</h2>
+  <p>仕事や立場を言うときは、その言葉の前に <b class="en say say-w" data-say="a">a</b> を付けます。「1人の〜」という感じです。</p>
+  <table>
+    <tr><th>文</th><th>意味</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I'm a student.">I’m a student.</span></td><td>私は学生です。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I am a teacher.">I am a teacher.</span></td><td>私は先生です。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I'm a junior high school student.">I’m a junior high school student.</span></td><td>私は中学生です。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I'm a florist.">I’m a florist.</span> / <span class="say say-s" data-say="I'm a firefighter.">I’m a firefighter.</span></td><td>私は花屋です。／私は消防士です。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Are you a new student?">Are you a new student?</span></td><td>あなたは新しい生徒ですか。</td></tr>
+  </table>
+  <div class="note green">
+    <p>名前や性格には <b class="en say say-w" data-say="a">a</b> を付けません。仕事・立場のときだけ付きます。</p>
+  </div>
+</section>
+
+<!-- ===== 7 性格・得意・ファン ===== -->
+<section id="personality">
+  <h2>性格・得意なこと・ファン</h2>
+  <h3>性格は、そのまま後ろに置きます</h3>
+  <p><b class="en say say-s" data-say="I'm kind.">I’m kind.</b>（私は親切です）のように、性格を表す言葉を <b class="en say say-w" data-say="am">am</b> の後ろに置くだけです。</p>
+  <table>
+    <tr><th>英語</th><th>意味</th><th>英語</th><th>意味</th></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="kind">kind</span></td><td>親切な</td><td class="en-cell"><span class="say say-w" data-say="shy">shy</span></td><td>内気な</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="friendly">friendly</span></td><td>親しみやすい</td><td class="en-cell"><span class="say say-w" data-say="serious">serious</span></td><td>まじめな</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="active">active</span></td><td>活発な</td><td class="en-cell"><span class="say say-w" data-say="funny">funny</span></td><td>面白い</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="quiet">quiet</span></td><td>静かな</td><td class="en-cell"><span class="say say-w" data-say="polite">polite</span></td><td>礼儀正しい</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="cheerful">cheerful</span></td><td>明るい</td><td class="en-cell"><span class="say say-w" data-say="honest">honest</span></td><td>正直な</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="brave">brave</span></td><td>勇敢な</td><td class="en-cell"><span class="say say-w" data-say="careful">careful</span></td><td>注意深い</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="fine">fine</span></td><td>元気な</td><td class="en-cell"><span class="say say-w" data-say="brilliant">brilliant</span></td><td>素晴らしい</td></tr>
+  </table>
+
+  <h3>得意なことは <span class="en">good at</span></h3>
+  <div class="chunk-row">
+    <div class="box subj i-box say say-w" data-say="I">I</div>
+    <div class="chunk">
+      <div class="box be m-box say say-w" data-say="'m">’m</div>
+      <div class="box not say say-w" data-say="good">good</div>
+      <div class="box prep say say-w" data-say="at">at</div>
+    </div>
+    <div class="box comp after say say-w" data-say="math">math.</div>
+  </div>
+  <p class="chunk-label"><span class="en">be good at</span>＝〜が得意です</p>
+  <p class="sent-line"><span class="say say-s" data-say="I'm good at math.">I’m good at math.</span> 私は数学が得意です。</p>
+  <p><b class="en say say-w" data-say="P.E.">P.E.</b>（体育）／<b class="en say say-w" data-say="music">music</b>（音楽）／<b class="en say say-w" data-say="Japanese">Japanese</b>（国語）／<b class="en say say-w" data-say="science">science</b>（理科）／<b class="en say say-w" data-say="social studies">social studies</b>（社会）</p>
+
+  <h3>ファンは <span class="en">a fan of</span></h3>
+  <div class="chunk-row">
+    <div class="box subj i-box say say-w" data-say="I">I</div>
+    <div class="chunk">
+      <div class="box be m-box say say-w" data-say="'m">’m</div>
+      <div class="box comp say say-w" data-say="a fan">a fan</div>
+      <div class="box prep say say-w" data-say="of">of</div>
+    </div>
+    <div class="box comp after say say-w" data-say="soccer">soccer.</div>
+  </div>
+  <p class="chunk-label"><span class="en">be a fan of</span>＝〜のファンです</p>
+  <p class="sent-line"><span class="say say-s" data-say="I'm a fan of soccer.">I’m a fan of soccer.</span> 私はサッカーのファンです。</p>
+  <p><b class="en say say-w" data-say="movies">movies</b>（映画）／<b class="en say say-w" data-say="video games">video games</b>（ビデオゲーム）／<b class="en say say-w" data-say="J-pop music">J-pop music</b>（J-POP）／<b class="en say say-w" data-say="basketball">basketball</b>（バスケットボール）／<b class="en say say-w" data-say="baseball">baseball</b>（野球）</p>
+  <div class="note cream">
+    <p>3つの型を並べると、こうなります。</p>
+    <p class="sent-line"><span class="say say-s" data-say="I'm kind.">I’m kind.</span>　<span class="say say-s" data-say="I'm good at math.">I’m good at math.</span>　<span class="say say-s" data-say="I'm a fan of soccer.">I’m a fan of soccer.</span></p>
+  </div>
+</section>
+
+<!-- ===== 8 クラス・決まり文句 ===== -->
+<section id="class">
+  <h2>クラスと会話の決まり文句</h2>
+  <h3>クラスを言う</h3>
+  <p class="sent-line" style="font-size:24px"><span class="say say-s" data-say="I'm in 1-B.">I’m in 1-B.</span> 私は1年B組です。</p>
+  <p><b class="en say say-w" data-say="in">in</b> は「〜の中に」という意味です。クラスというグループの中にいる、と考えると分かりやすいです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You are in my class!">You are in my class!</span> あなたは私のクラスですね！</p>
+
+  <h3>あいさつと返事</h3>
+  <table>
+    <tr><th>英語</th><th>意味・使う場面</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Hi.">Hi.</span></td><td>やあ。友だちへのあいさつ</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Nice to meet you.">Nice to meet you.</span></td><td>はじめまして。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Nice to meet you too.">Nice to meet you too.</span></td><td>こちらこそ、はじめまして。<span class="en">too</span> は「〜も」</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Me too.">Me too.</span></td><td>私もです。相手と同じときに</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Oh, really?">Oh, really?</span></td><td>ああ、本当ですか。驚いたときに</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Great.">Great.</span></td><td>すごいですね。／いいですね。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I see.">I see.</span></td><td>なるほど。分かったときに</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Thanks.">Thanks.</span> / <span class="say say-s" data-say="No problem.">No problem.</span></td><td>ありがとう。／どういたしまして。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Sorry.">Sorry.</span> / <span class="say say-s" data-say="Goodbye.">Goodbye.</span></td><td>ごめんなさい。／さようなら。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="You're just like me.">You’re just like me.</span></td><td>あなたは私とそっくりですね。</td></tr>
+  </table>
+
+  <h3>先取りフレーズ</h3>
+  <p>次の2つは、意味と使い方だけ覚えれば十分です。詳しい文法は、後の Program で出てきます。</p>
+  <div class="cards">
+    <div class="card blue">
+      <span class="sent say say-s" data-say="I want to go to the gym.">I want to go to the gym.</span>
+      私は体育館へ行きたいです。行きたい場所を言うときに使います。
+    </div>
+    <div class="card blue">
+      <span class="sent say say-s" data-say="Let's go together.">Let’s go together.</span>
+      一緒に行きましょう。相手を誘うときに使います。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 9 練習 ===== -->
+<section id="practice">
+  <h2>練習してみよう</h2>
+  <p>声に出して答えてみましょう。答えは下の「答えを見る」を押すと開きます。</p>
+  <h3>空らんに入る言葉を言いましょう</h3>
+  <p class="q"><span class="num">1</span><span><b class="en">I</b> <span class="blank"></span> <b class="en">Mao.</b>（私はマオです）</span></p>
+  <p class="q"><span class="num">2</span><span><b class="en">You</b> <span class="blank"></span> <b class="en">Jun.</b>（あなたはジュンです）</span></p>
+  <p class="q"><span class="num">3</span><span><b class="en">I’m</b> <span class="blank"></span> <b class="en">Brazil.</b>（私はブラジル出身です）</span></p>
+  <p class="q"><span class="num">4</span><span><b class="en">I’m thirteen</b> <span class="blank"></span> <b class="en">old.</b>（私は13歳です）</span></p>
+  <p class="q"><span class="num">5</span><span><b class="en">I’m</b> <span class="blank"></span> <b class="en">student.</b>（私は学生です）</span></p>
+  <h3>言葉を並べ替えて文にしましょう</h3>
+  <p class="q"><span class="num">6</span><span><b class="en">not / I / am / Mao</b>（私はマオではありません）</span></p>
+  <p class="q"><span class="num">7</span><span><b class="en">you / Are / from / Osaka</b>（あなたは大阪出身ですか）</span></p>
+  <p class="q"><span class="num">8</span><span><b class="en">good / I’m / at / music</b>（私は音楽が得意です）</span></p>
+  <h3>質問に答えましょう</h3>
+  <p class="q"><span class="num">9</span><span><b class="en say say-s" data-say="Are you Jun?">Are you Jun?</b> に「はい」で答えましょう。</span></p>
+  <p class="q"><span class="num">10</span><span><b class="en say say-s" data-say="Where are you from?">Where are you from?</b> に、自分の出身で答えましょう。</span></p>
+
+  <details class="answer">
+    <summary>答えを見る</summary>
+    <div class="ans">
+      <b>答え</b>　
+      1 <b class="en say say-w" data-say="am">am</b>　
+      2 <b class="en say say-w" data-say="are">are</b>　
+      3 <b class="en say say-w" data-say="from">from</b>　
+      4 <b class="en say say-w" data-say="years">years</b>　
+      5 <b class="en say say-w" data-say="a">a</b>　
+      6 <b class="en say say-s" data-say="I am not Mao.">I am not Mao.</b>　
+      7 <b class="en say say-s" data-say="Are you from Osaka?">Are you from Osaka?</b>　
+      8 <b class="en say say-s" data-say="I'm good at music.">I’m good at music.</b>　
+      9 <b class="en say say-s" data-say="Yes, I am.">Yes, I am.</b>　
+      10 <b class="en say say-s" data-say="I'm from">I’m from ____.</b>（自分の出身）
+    </div>
+  </details>
+
+  <h3>声に出す練習</h3>
+  <div class="note green">
+    <p>次の文を、順番に声に出して読みましょう。</p>
+    <p class="sent-line" style="font-size:23px">
+      <span class="say say-s" data-say="Hi, I'm Mao.">Hi, I’m Mao.</span>
+      <span class="say say-s" data-say="I'm from Brazil.">I’m from Brazil.</span>
+      <span class="say say-s" data-say="I'm thirteen years old.">I’m thirteen years old.</span>
+      <span class="say say-s" data-say="I'm in 1-B.">I’m in 1-B.</span>
+      <span class="say say-s" data-say="I'm kind.">I’m kind.</span>
+      <span class="say say-s" data-say="I'm good at math.">I’m good at math.</span>
+      <span class="say say-s" data-say="I'm a fan of soccer.">I’m a fan of soccer.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ===== 10 発表・チェック ===== -->
+<section id="present">
+  <h2>発表してみよう（教科書 p.28）</h2>
+  <p>自分のことを入れて、自己紹介を完成させましょう。書けたら、順番に声に出して読みます。</p>
+  <div class="template">
+    <div><span class="say say-s" data-say="Hi, I'm">Hi, I’m</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I'm from">I’m from</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I'm">I’m</span> <span class="blank"></span> <span class="en">years old.</span></div>
+    <div><span class="say say-s" data-say="I'm in">I’m in</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I'm">I’m</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I'm good at">I’m good at</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="I'm a fan of">I’m a fan of</span> <span class="blank"></span>.</div>
+    <div><span class="say say-s" data-say="Nice to meet you.">Nice to meet you.</span></div>
+  </div>
+  <p class="small">入れる言葉の例：名前／<span class="en">Osaka, Japan</span> など／<span class="en">thirteen</span> など／<span class="en">1-B</span> など／<span class="en">kind, shy</span> など／<span class="en">math, music</span> など／<span class="en">soccer, movies</span> など</p>
+
+  <h3>発表の順番</h3>
+  <div class="steps">
+    <p><span class="num">1</span><span>まず <b class="en say say-s" data-say="Hi, I'm">Hi, I’m 〜.</b> で名前を言います。</span></p>
+    <p><span class="num">2</span><span>出身、年齢、クラスを言います。</span></p>
+    <p><span class="num">3</span><span>性格、得意なこと、ファンのものを言います。</span></p>
+    <p><span class="num">4</span><span>最後に <b class="en say say-s" data-say="Nice to meet you.">Nice to meet you.</b> で終わります。</span></p>
+  </div>
+
+  <h2 style="margin-top:44px">チェックリスト</h2>
+  <ul class="check">
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="I am">I am 〜.</b> と <b class="en say say-s" data-say="You are">You are 〜.</b> が言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="I'm">I’m</b> と <b class="en say say-w" data-say="you're">you’re</b> が読める</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="not">not</b> を入れて「〜ではありません」が言える</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Are you">Are you 〜?</b> と聞いて、<b class="en say say-s" data-say="Yes, I am.">Yes, I am.</b> / <b class="en say say-s" data-say="No, I'm not.">No, I’m not.</b> と答えられる</span></li>
+    <li><span class="sq"></span><span>出身と年齢が言える</span></li>
+    <li><span class="sq"></span><span>自分の自己紹介を発表できる</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Program 1 説明書（教科書 p.22〜28）</span>
+  <span>ver9・HTML試作</span>
+</footer>
+
+</main>
+<script>
+(function () {
+  // 録音アプリの音声（英語 -> mp3ファイル名）。辞書にない英語だけブラウザ読み上げ。
+  var AUDIO_BASE = 'https://sophie-mm.github.io/my-voice-english-trial/audio/';
+  var AUDIO = {
+  "I'm Mao.": "a610-im-mao.mp3",
+  "I'm from Brazil.": "a025-im-from-brazil.mp3",
+  "I'm thirteen years old.": "a029-im-thirteen-years-old.mp3",
+  "I'm in 1-B.": "a097-im-in-1-b.mp3",
+  "I'm kind.": "a040-im-kind.mp3",
+  "I'm good at math.": "a149-im-good-at-math.mp3",
+  "I'm a fan of soccer.": "a157-im-a-fan-of-soccer.mp3",
+  "Are you Jun?": "a195-are-you-jun.mp3",
+  "Yes, I am.": "a082-yes-i-am.mp3",
+  "am": "a011-am.mp3",
+  "are": "a015-are.mp3",
+  "I": "a010-i.mp3",
+  "Mao": "a002-mao.mp3",
+  "I am Mao.": "a012-i-am-mao.mp3",
+  "You": "a014-you.mp3",
+  "Jun": "a066-jun.mp3",
+  "You are Jun.": "a192-you-are-jun.mp3",
+  "I'm": "a004-im.mp3",
+  "you": "a014-you.mp3",
+  "you're": "a106-youre.mp3",
+  "I'm Felipe.": "a006-im-felipe.mp3",
+  "Oh, you are Mao.": "a016-oh-you-are-mao.mp3",
+  "Emily": "a113-emily.mp3",
+  "Daniel": "a091-daniel.mp3",
+  "Brazil": "a024-brazil.mp3",
+  "Japan": "a079-japan.mp3",
+  "Osaka": "a197-osaka.mp3",
+  "not": "a008-not.mp3",
+  "You are not Jun.": "a194-you-are-not-jun.mp3",
+  "Oh, you're not from this city.": "a108-oh-youre-not-from-this-city.mp3",
+  "Are": "a015-are.mp3",
+  "No, I'm not.": "a021-no-im-not.mp3",
+  "Are you from Australia?": "a019-are-you-from-australia.mp3",
+  "Are you a new student?": "a112-are-you-a-new-student.mp3",
+  "Are you Sawawa?": "a187-are-you-sawawa.mp3",
+  "from": "a017-from.mp3",
+  "Where are you from?": "a023-where-are-you-from.mp3",
+  "Where": "a022-where.mp3",
+  "Australia": "a018-australia.mp3",
+  "Canada": "a138-canada.mp3",
+  "Are you from Japan?": "a080-are-you-from-japan.mp3",
+  "I'm from Osaka.": "a199-im-from-osaka.mp3",
+  "I'm from New York.": "a102-im-from-new-york.mp3",
+  "I'm from Saitama City.": "a105-im-from-saitama-city.mp3",
+  "the": "a083-the.mp3",
+  "thirteen": "a026-thirteen.mp3",
+  "fifteen": "a041-fifteen.mp3",
+  "seventeen": "a043-seventeen.mp3",
+  "forty": "a054-forty.mp3",
+  "forty-one": "a056-forty-one.mp3",
+  "thirty": "a030-thirty.mp3",
+  "a": "a032-a.mp3",
+  "I am a teacher.": "a036-i-am-a-teacher.mp3",
+  "I'm a junior high school student.": "a048-im-a-junior-high-school-student.mp3",
+  "I'm a florist.": "a059-im-a-florist.mp3",
+  "I'm a firefighter.": "a061-im-a-firefighter.mp3",
+  "kind": "a039-kind.mp3",
+  "shy": "a050-shy.mp3",
+  "friendly": "a062-friendly.mp3",
+  "serious": "a064-serious.mp3",
+  "active": "a140-active.mp3",
+  "funny": "a142-funny.mp3",
+  "quiet": "a144-quiet.mp3",
+  "polite": "a162-polite.mp3",
+  "cheerful": "a164-cheerful.mp3",
+  "honest": "a166-honest.mp3",
+  "brave": "a168-brave.mp3",
+  "careful": "a170-careful.mp3",
+  "fine": "a037-fine.mp3",
+  "brilliant": "a052-brilliant.mp3",
+  "good": "a146-good.mp3",
+  "at": "a147-at.mp3",
+  "math": "a148-math.mp3",
+  "P.E.": "a150-p-e.mp3",
+  "music": "a152-music.mp3",
+  "Japanese": "a172-japanese.mp3",
+  "science": "a174-science.mp3",
+  "of": "a155-of.mp3",
+  "soccer": "a156-soccer.mp3",
+  "movies": "a179-movies.mp3",
+  "basketball": "a158-basketball.mp3",
+  "baseball": "a160-baseball.mp3",
+  "in": "a095-in.mp3",
+  "You are in my class!": "a119-you-are-in-my-class.mp3",
+  "Hi.": "a001-hi.mp3",
+  "Nice to meet you.": "a090-nice-to-meet-you.mp3",
+  "Nice to meet you too.": "a094-nice-to-meet-you-too.mp3",
+  "Me too.": "a099-me-too.mp3",
+  "Oh, really?": "a121-oh-really.mp3",
+  "Great.": "a122-great.mp3",
+  "I see.": "a128-i-see.mp3",
+  "Thanks.": "a132-thanks.mp3",
+  "No problem.": "a134-no-problem.mp3",
+  "Sorry.": "a007-sorry.mp3",
+  "Goodbye.": "a072-goodbye.mp3",
+  "You're just like me.": "a111-youre-just-like-me.mp3",
+  "I want to go to the gym.": "a126-i-want-to-go-to-the-gym.mp3",
+  "Let's go together.": "a131-lets-go-together.mp3",
+  "years": "a027-years.mp3",
+  "Are you from Osaka?": "a198-are-you-from-osaka.mp3",
+  "I'm good at music.": "a153-im-good-at-music.mp3",
+  "Hi, I'm Mao.": "a086-hi-im-mao.mp3"
+};
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  var current = null;
+  var player = null;
+  function clearPlaying(el) {
+    el.classList.remove('playing');
+    if (current === el) current = null;
+  }
+  function speak(el, text) {
+    if (!window.speechSynthesis) { clearPlaying(el); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = function () { clearPlaying(el); };
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (player) { player.pause(); player = null; }
+    if (current) current.classList.remove('playing');
+    current = el;
+    el.classList.add('playing');
+    var file = AUDIO[text];
+    if (file) {
+      player = new Audio(AUDIO_BASE + file);
+      player.onended = function () { clearPlaying(el); };
+      player.onerror = function () { speak(el, text); };
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { speak(el, text); });
+    } else {
+      speak(el, text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
