@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 5</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px;
+    line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent, .pill .w, .template { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en, .en-b { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 {
+    color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px;
+    padding-bottom: 8px; border-bottom: 4px solid #f2b6c4;
+  }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+  .red { color: #c0392b; }
+
+  /* ---- 音声マーク ---- */
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  /* 単語：マークなし。単語そのものを押すと鳴る */
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  /* 文：マークは文頭 */
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+
+  /* ---- 表紙 ---- */
+  .paw { font-size: 44px; line-height: 1; color: #f2a0b5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  .badge.rose { background: #9e3d5e; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+
+  /* ---- カード・箱 ---- */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .card.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .card.yn-yes { background: #eef7ea; border-color: #174a66; }
+  .card.yn-no  { background: #fdf0f3; border-color: #174a66; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .note.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .note.rose  { background: #fff; border: 2.5px solid #9e3d5e; }
+  .note h3 { margin-top: 0; }
+  .note .ttl { font-weight: 700; color: #174a66; }
+
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 4px 2px; margin-right: 18px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff;
+    font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none;
+  }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+
+  /* ---- 文の組み立て図の箱 ---- */
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box {
+    border: 2.5px solid; border-radius: 14px; padding: 8px 20px;
+    font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; min-height: 58px;
+  }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; }
+  .box.subj { background: #d9ecfa; border-color: #7fb3d9; }
+  .box.be   { background: #fde3ea; border-color: #e88aa5; }
+  .box.comp { background: #e2f2d8; border-color: #8fbf6f; }
+  .box.not  { background: #fdf0c2; border-color: #e3c15e; }
+  .box.prep { background: #e9e2f7; border-color: #b39ddb; }
+  .box.dashed { background: #fdf6d8; border: 2.5px dashed #e3c15e; }
+  .box.say-w { margin: 0; }
+  .sent-line { font-size: 21px; margin: 6px 0 18px; }
+  .sent-line .say-s { color: #174a66; font-weight: 700; }
+
+  /* かたまりの外枠 */
+  .chunk {
+    border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 12px;
+    display: inline-flex; gap: 10px; align-items: stretch;
+  }
+  .diagram .chunk { padding: 10px; }
+
+  /* Does の矢印図 */
+  .arrow5 { max-width: 680px; margin: 18px 0 8px; }
+  .arrow5 .row { display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; gap: 10px; align-items: stretch; }
+  .arrow5 .box { padding: 8px 6px; }
+  .arrow5 .mid { position: relative; height: 74px; }
+  .arrow5 .mid svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .arrow5 .lbl { position: absolute; left: 79%; top: 18px; color: #9e3d5e; font-weight: 700; white-space: nowrap; font-size: 19px; }
+
+  /* ---- 表 ---- */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+
+  /* ---- 言葉のピル一覧 ---- */
+  .pills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 14px 0 18px; }
+  .pills.one { grid-template-columns: 1fr; }
+  .pill {
+    background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 999px;
+    padding: 6px 22px; display: flex; align-items: baseline; gap: 14px; line-height: 1.6;
+  }
+  .pill .w { color: #174a66; font-weight: 700; flex: none; min-width: 46%; }
+  .pills.one .pill .w { min-width: 34%; }
+  .pill.warn { background: #fff8e6; border-color: #eed9a8; border-radius: 18px; display: block; }
+
+  /* ---- 練習・発表・チェック ---- */
+  .q { margin: 0 0 14px; font-size: 20px; }
+  .blank { display: inline-block; min-width: 84px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  .blank.long { min-width: 220px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #eef7ea; border: 1.5px solid #c4dcb8; border-radius: 18px; padding: 18px 22px 10px; font-size: 22px; line-height: 2.1; color: #174a66; }
+  .template .blank { min-width: 240px; border-bottom-color: #8fbf6f; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .box { font-size: 20px; padding: 7px 12px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk { padding: 9px 8px; gap: 7px; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .pills { grid-template-columns: 1fr; }
+    .pill { padding: 6px 18px; }
+    .pill .w { min-width: 42%; }
+    .template { font-size: 19px; padding: 14px 16px 8px; }
+    .template .blank { min-width: 130px; }
+    .blank { min-width: 70px; }
+    .blank.long { min-width: 140px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow5 .row { gap: 6px; }
+    .arrow5 .box { font-size: 18px; padding: 6px 2px; }
+    .arrow5 .lbl { left: 76%; font-size: 15px; }
+    .sent-line { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== 表紙 ===== -->
+<header>
+  <div class="paw"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges">
+    <span class="badge navy">教科書 p.62〜70</span>
+    <span class="badge pink">ver9</span>
+    <span class="badge rose">HTML版</span>
+  </div>
+  <h1>Program 5 説明書<br>友だちや家族について話そう</h1>
+  <p class="lead">「彼は家庭科が好きです。」「彼女は理科が好きではありません。」「これはだれのペンですか。」<br>
+  この Program では、友だちや家族が何を好きか、何をするか、ものがだれのものかなど、以下のような文が理解でき、聞いたりできるようになります。</p>
+  <div class="cards">
+    <div class="card pink">
+      <span class="sent say say-s" data-say="My brother likes home economics.">My brother likes home economics.</span>
+      私の兄は家庭科が好きです。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="Whose pen is this?">Whose pen is this?</span>
+      これはだれのペンですか。
+    </div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc">
+    <h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／動きの言葉の最後の s（三単現のs）</a>
+    <a href="#s"><b>3</b>s を付ける・付けない</a>
+    <a href="#doesnt"><b>4</b>〜しません（doesn’t）</a>
+    <a href="#does"><b>5</b>Does he 〜?（質問の作り方）</a>
+    <a href="#what"><b>6</b>What does he make?</a>
+    <a href="#poss"><b>7</b>名前の後ろの ’s（〜の）／Whose 〜?</a>
+    <a href="#mine"><b>8</b>mine・yours（〜のもの）／Which 〜?（どちら）</a>
+    <a href="#favorite"><b>9</b>favorite（お気に入りの）／I’d like to talk about 〜.</a>
+    <a href="#words"><b>10</b>新しい言葉の一覧</a>
+    <a href="#practice"><b>11</b>練習</a>
+    <a href="#talk"><b>12</b>友だちや家族について話そう／チェックリスト</a>
+  </nav>
+</header>
+
+<!-- ===== 2 地図・三単現のs ===== -->
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">好きなことを言う</span>
+      <span class="sent say say-s" data-say="Meg likes music.">Meg likes music.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">しないことを言う</span>
+      <span class="sent say say-s" data-say="He doesn't cook.">He doesn’t cook.</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">質問する</span>
+      <span class="sent say say-s" data-say="Does your brother make clothes?">Does your brother make clothes?</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">何を作るか聞く</span>
+      <span class="sent say say-s" data-say="What does he make?">What does he make?</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">だれのものか聞く</span>
+      <span class="sent say say-s" data-say="Whose pen is this?">Whose pen is this?</span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">人について話す</span>
+      <span class="sent say say-s" data-say="I'd like to talk about my friend.">I’d like to talk about my friend.</span></div>
+  </div>
+
+  <h2 style="margin-top:44px">動きの言葉の最後の s（三単現のs）</h2>
+  <p>まず言葉の説明です。<b>主語</b>とは、文で「だれが・何が」に当たる言葉のことです。<b>動きの言葉</b>（品詞は動詞）とは、<span class="en say say-w" data-say="like">like</span>（好き）や <span class="en say say-w" data-say="play">play</span>（する）のように、動きや気持ちを表す言葉のことです。</p>
+  <p>主語が <b class="en say say-w" data-say="he">he</b>（彼は）・<b class="en say say-w" data-say="she">she</b>（彼女は）・人の名前で、<b>1人</b>のときは、動きの言葉の最後に <b class="en">s</b> を付けます。これは、三人称・単数・現在のときにつくことから、三単現のsと呼びます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="Meg">Meg<span class="sub">メグは（1人）</span></div>
+    <div class="box be say say-w" data-say="likes">like<span class="red">s</span><span class="sub">好きです</span></div>
+    <div class="box comp say say-w" data-say="music">music.<span class="sub">音楽が</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Meg likes music.">Meg likes music.</span> メグは音楽が好きです。<br>
+  <span class="say say-s" data-say="My brother likes home economics.">My brother likes home economics.</span> 私の兄は家庭科が好きです。<br>
+  <span class="say say-s" data-say="He sews very well.">He sews very well.</span> 彼はとても上手に縫います。<br>
+  <span class="say say-s" data-say="She lives in New York.">She lives in New York.</span> 彼女はニューヨークに住んでいます。</p>
+  <div class="note green">
+    <p>なぜ <b class="en">s</b> を付けるかというと、英語では主語が1人のときに、動きの言葉の形を少し変える決まりがあるからです。意味は変わりません。「1人だよ」という合図だと思ってください。</p>
+  </div>
+</section>
+
+<!-- ===== 3 sを付ける・付けない ===== -->
+<section id="s">
+  <h2>s を付ける・付けない</h2>
+  <p>主語によって、<b class="en">s</b> を付けるかどうかが決まります。</p>
+  <table>
+    <tr><th>主語</th><th>s</th><th>例</th></tr>
+    <tr>
+      <td class="en-cell"><span class="say say-w" data-say="I">I</span> <span style="color:#21303c;font-weight:400">（私は）</span></td>
+      <td>付けない</td>
+      <td><span class="en-b say say-s" data-say="I play tennis.">I play tennis.</span> 私はテニスをします。</td>
+    </tr>
+    <tr>
+      <td class="en-cell"><span class="say say-w" data-say="you">you</span> <span style="color:#21303c;font-weight:400">（あなたは）</span></td>
+      <td>付けない</td>
+      <td><span class="en-b say say-s" data-say="You play tennis.">You play tennis.</span><br>あなたはテニスをします。</td>
+    </tr>
+    <tr>
+      <td class="en-cell"><span class="say say-w" data-say="he">he</span> / <span class="say say-w" data-say="she">she</span> <span style="color:#21303c;font-weight:400">・人の名前（1人）</span></td>
+      <td><b>付ける</b></td>
+      <td><span class="en-b say say-s" data-say="Eri plays tennis.">Eri plays tennis.</span> エリはテニスをします。</td>
+    </tr>
+    <tr>
+      <td>複数（2人以上・2つ以上）</td>
+      <td>付けない</td>
+      <td><span class="en-b say say-s" data-say="Some companies have Pajama Day too.">Some companies have Pajama Day too.</span><br>パジャマデーを行う会社もあります。</td>
+    </tr>
+  </table>
+  <p><span class="en say say-w" data-say="companies">companies</span> は <span class="en say say-w" data-say="company">company</span>（会社）の複数形です。複数なので <span class="en say say-w" data-say="have">have</span> に <b class="en">s</b> は付きません。</p>
+
+  <h3>s の付け方</h3>
+  <p>たいていは、そのまま <b class="en">s</b> を付けます。</p>
+  <div class="pills">
+    <div class="pill"><span class="w"><span class="say say-w" data-say="like">like</span> → <span class="say say-w" data-say="likes">likes</span></span><span>好き</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="play">play</span> → <span class="say say-w" data-say="plays">plays</span></span><span>する・弾く</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="read">read</span> → <span class="say say-w" data-say="reads">reads</span></span><span>読む</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="speak">speak</span> → <span class="say say-w" data-say="speaks">speaks</span></span><span>話す</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="live">live</span> → <span class="say say-w" data-say="lives">lives</span></span><span>住む</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="sew">sew</span> → <span class="say say-w" data-say="sews">sews</span></span><span>縫う</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="draw">draw</span> → <span class="say say-w" data-say="draws">draws</span></span><span>描く</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="eat">eat</span> → <span class="say say-w" data-say="eats">eats</span></span><span>食べる</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="make">make</span> → <span class="say say-w" data-say="makes">makes</span></span><span>作る</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="cook">cook</span> → <span class="say say-w" data-say="cooks">cooks</span></span><span>料理する</span></div>
+  </div>
+  <div class="note blue">
+    <p><span class="ttl">形が変わるもの</span><br>
+    <b class="en say say-w" data-say="have">have</b> → <b class="en say say-w" data-say="has">has</b>（持っている・いる）だけは形が変わります。そのまま覚えます。<br>
+    <span class="en-b say say-s" data-say="He has a sister.">He has a sister.</span> 彼には姉（妹）がいます。<br>
+    <b class="en say say-w" data-say="watch">watch</b> → <b class="en say say-w" data-say="watches">watches</b>（見る）のように、<span class="en">-es</span> になる言葉もあります。読みやすくするための決まりです。</p>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="My friend reads books.">My friend reads books.</span> 私の友だちは本を読みます。<br>
+  <span class="say say-s" data-say="John speaks Japanese.">John speaks Japanese.</span> ジョンは日本語を話します。</p>
+</section>
+
+<!-- ===== 4 doesn't ===== -->
+<section id="doesnt">
+  <h2>〜しません（doesn’t）</h2>
+  <p>主語が1人のとき、「〜しません」と言いたいときは、動きの言葉の前に <b class="en say say-w" data-say="doesn't">doesn’t</b> を置きます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="He">He<span class="sub">彼は</span></div>
+    <div class="box not say say-w" data-say="doesn't">doesn’t<span class="sub">〜しません</span></div>
+    <div class="box be say say-w" data-say="cook">cook.<span class="sub">料理する</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="But he doesn't cook.">But he doesn’t cook.</span> でも、彼は料理をしません。<br>
+  <span class="say say-s" data-say="She doesn't like science.">She doesn’t like science.</span> 彼女は理科が好きではありません。<br>
+  <span class="say say-s" data-say="She doesn't like her school uniform.">She doesn’t like her school uniform.</span> 彼女は学校の制服が好きではありません。</p>
+  <div class="note blue">
+    <p><b class="en say say-w" data-say="doesn't">doesn’t</b> は <b class="en say say-w" data-say="does not">does not</b> を短くした形（短縮形）です。<span class="en say say-w" data-say="not">not</span> の <span class="en">o</span> が消えて、代わりに <span class="en">’</span> を置きます。<br>
+    <span class="en-b" style="font-size:23px"><span class="say say-w" data-say="does not">does n<span class="red">o</span>t</span>　→　<span class="say say-w" data-say="doesn't">doesn’t</span></span><br>
+    <span class="en-b say say-s" data-say="Eri does not play tennis.">Eri does not play tennis.</span> エリはテニスをしません。（同じ意味です）</p>
+  </div>
+
+  <h3>doesn’t の後ろは、元の形</h3>
+  <p><b class="en say say-w" data-say="doesn't">doesn’t</b> の後ろの動きの言葉には、<b class="en">s</b> を付けません。元の形のままにします。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="She">She<span class="sub">彼女は</span></div>
+    <div class="box not say say-w" data-say="doesn't">doesn’t<span class="sub">〜しません</span></div>
+    <div class="box be say say-w" data-say="like">like<span class="sub">好き（元の形）</span></div>
+    <div class="box comp say say-w" data-say="science">science.<span class="sub">理科が</span></div>
+  </div>
+  <div class="note green">
+    <p>なぜ <b class="en">s</b> を付けないかというと、<b class="en">s</b> は <span class="en say say-w" data-say="does">does</span> の方に移ったからです。<span class="en say say-w" data-say="do">do</span> に <b class="en">s</b> が付いて <span class="en say say-w" data-say="does">does</span> になっています。だから後ろの言葉は元の形に戻ります。</p>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="He doesn't have any sisters.">He doesn’t have any sisters.</span> 彼には姉妹がいません。<br>
+  （<b class="en say say-w" data-say="has">has</b> ではなく、元の形の <b class="en say say-w" data-say="have">have</b> を使います）</p>
+</section>
+
+<!-- ===== 5 Does he 〜? ===== -->
+<section id="does">
+  <h2>Does he 〜?（質問の作り方）</h2>
+  <p>主語が1人の文を質問にするときは、文の前に <b class="en say say-w" data-say="Does">Does</b> を出します。最後には <b class="en">?</b> を付けます。動きの言葉は元の形に戻します。</p>
+  <div class="arrow5">
+    <div class="row">
+      <div></div>
+      <div class="box subj say say-w" data-say="He">He</div>
+      <div class="box dashed"></div>
+      <div class="box be say say-w" data-say="makes">makes</div>
+    </div>
+    <div class="mid">
+      <svg viewBox="0 0 400 74" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#9e3d5e"></path>
+          </marker>
+        </defs>
+        <path d="M228,2 C228,44 92,34 56,66" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path>
+        <path d="M340,2 C340,40 262,38 242,66" fill="none" stroke="#9e3d5e" stroke-width="3" marker-end="url(#ah)"></path>
+      </svg>
+      <span class="lbl">sをとる</span>
+    </div>
+    <div class="row">
+      <div class="box not say say-w" data-say="Does">Does</div>
+      <div class="box subj say say-w" data-say="he">he</div>
+      <div class="box be say say-w" data-say="make">make</div>
+      <div class="box comp say say-w" data-say="clothes">clothes?</div>
+    </div>
+  </div>
+  <p>黄色い点線の枠のところは、もとの文では見えていません。質問にするときに、<span class="en say say-w" data-say="Does">Does</span> が前に出てきます。このとき <b class="en">s</b> は <span class="en say say-w" data-say="does">does</span> の方に移るので、<span class="en say say-w" data-say="makes">makes</span> は元の形の <span class="en say say-w" data-say="make">make</span> に戻ります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Does your brother make clothes?">Does your brother make clothes?</span> あなたのお兄さんは服を作りますか。<br>
+  <span class="say say-s" data-say="Does Eri play tennis?">Does Eri play tennis?</span> エリはテニスをしますか。<br>
+  <span class="say say-s" data-say="Does he work in pajamas all day?">Does he work in pajamas all day?</span> 彼は一日中パジャマで働きますか。</p>
+  <p>答えるときは、<b class="en say say-w" data-say="does">does</b> を使って短く答えます。</p>
+  <div class="cards">
+    <div class="card yn-yes">
+      <span class="sent say say-s" data-say="Yes, he does.">Yes, he does.</span>
+      はい、作ります。
+    </div>
+    <div class="card yn-no">
+      <span class="sent say say-s" data-say="No, he doesn't.">No, he doesn’t.</span>
+      いいえ、作りません。
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Does Wakame have any sisters?">Does Wakame have any sisters?</span> ワカメには姉妹がいますか。<br>
+  <span class="say say-s" data-say="Yes, she does.">Yes, she does.</span> はい、います。　<span class="say say-s" data-say="She has a sister.">She has a sister.</span> 彼女には姉（妹）がいます。</p>
+</section>
+
+<!-- ===== 6 What does he make? ===== -->
+<section id="what">
+  <h2>What does he make?</h2>
+  <p><b class="en say say-w" data-say="what">what</b> は「何が」「何を」という意味の言葉です。例文では、〜をの部分を聞いています。品詞は疑問詞です。疑問詞とは、<span class="en say say-w" data-say="what">what</span>（何）や <span class="en say say-w" data-say="who">who</span>（だれが）のように、聞きたいことを表す言葉のことです。</p>
+  <p>「彼は何を作りますか」と聞くときは、順番はこうなります。</p>
+  <div class="diagram">
+    <div class="box be say say-w" data-say="What">What<span class="sub">何を</span></div>
+    <div class="box not say say-w" data-say="does">does<span class="sub">質問の合図</span></div>
+    <div class="box subj say say-w" data-say="he">he<span class="sub">彼は</span></div>
+    <div class="box be say say-w" data-say="make">make?<span class="sub">作りますか（元の形）</span></div>
+  </div>
+  <p><b>疑問詞 ＋ <span class="en say say-w" data-say="does">does</span> ＋ 主語 ＋ 動きの言葉（元の形）</b> の順です。ここでも <b class="en">s</b> は <span class="en say say-w" data-say="does">does</span> の方に移っているので、<span class="en say say-w" data-say="make">make</span> に <b class="en">s</b> は付けません。</p>
+  <p class="sent-line"><span class="say say-s" data-say="What does he make?">What does he make?</span> 彼は何を作りますか。<br>
+  <span class="say say-s" data-say="He makes pajamas.">He makes pajamas.</span> 彼はパジャマを作ります。</p>
+  <div class="note blue">
+    <p><span class="ttl">答えるとき</span><br>
+    聞かれたことを、そのまま文で答えます。答えの文では主語が1人なので、動きの言葉に <b class="en">s</b> を付けます（<span class="en say say-w" data-say="makes">makes</span>）。</p>
+  </div>
+
+  <h3>会話の流れで見てみよう</h3>
+  <p class="sent-line"><span class="say say-s" data-say="Is this your brother's design?">Is this your brother’s design?</span> これはあなたのお兄さんのデザインですか。<br>
+  <span class="say say-s" data-say="Yes.">Yes.</span> <span class="say say-s" data-say="My brother likes home economics.">My brother likes home economics.</span> はい。私の兄は家庭科が好きです。<br>
+  <span class="say say-s" data-say="He sews very well.">He sews very well.</span> <span class="say say-s" data-say="But he doesn't cook.">But he doesn’t cook.</span> 彼はとても上手に縫います。でも、彼は料理をしません。<br>
+  <span class="say say-s" data-say="Does your brother make clothes?">Does your brother make clothes?</span> あなたのお兄さんは服を作りますか。<br>
+  <span class="say say-s" data-say="Yes, he does.">Yes, he does.</span> はい、作ります。<br>
+  <span class="say say-s" data-say="What does he make?">What does he make?</span> 彼は何を作りますか。<br>
+  <span class="say say-s" data-say="He makes pajamas.">He makes pajamas.</span> 彼はパジャマを作ります。</p>
+  <div class="note pink">
+    <p>質問の最初が <span class="en say say-w" data-say="Does">Does</span> のときは「はい・いいえ」で答えられます。最初が <span class="en say say-w" data-say="What">What</span> のときは、「何か」を答えます。</p>
+  </div>
+</section>
+
+<!-- ===== 7 's / Whose ===== -->
+<section id="poss">
+  <h2>名前の後ろの ’s（〜の）</h2>
+  <p>人の名前や人を表す言葉の後ろに <b class="en">’s</b> を付けると、「〜の」という意味になります。</p>
+  <div class="diagram">
+    <span class="chunk">
+      <span class="box subj say say-w" data-say="your brother's">your brother’s<span class="sub">あなたのお兄さんの</span></span>
+      <span class="box comp say say-w" data-say="design">design<span class="sub">デザイン</span></span>
+    </span>
+  </div>
+  <p>枠の中は、ひとかたまりです。「あなたのお兄さんのデザイン」で1つのものを表しています。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Is this your brother's design?">Is this your brother’s design?</span> これはあなたのお兄さんのデザインですか。<br>
+  <span class="say say-s" data-say="Daniel's uncle likes Pajama Day.">Daniel’s uncle likes Pajama Day.</span> ダニエルのおじはパジャマデーが好きです。<br>
+  <span class="say say-s" data-say="It's Mao's.">It’s Mao’s.</span> それは真央のものです。</p>
+  <div class="note blue">
+    <p><span class="ttl">同じ ’s でも、仕事が違います</span><br>
+    <b class="en say say-w" data-say="it's">it’s</b> の <span class="en">’s</span> は、<span class="en say say-w" data-say="it is">it is</span> を短くした形です（「それは〜です」）。<br>
+    <b class="en say say-w" data-say="Mao's">Mao’s</b> の <span class="en">’s</span> は、「真央の」という意味です。<br>
+    名前の後ろに付いていたら「〜の」、<span class="en say say-w" data-say="it">it</span> の後ろに付いていたら <span class="en say say-w" data-say="is">is</span> の短い形です。</p>
+  </div>
+
+  <h2 style="margin-top:44px">Whose 〜?（だれの〜ですか）</h2>
+  <p><b class="en say say-w" data-say="whose">whose</b> は「だれの」という意味の疑問詞です。ものがだれのものかを聞くときに使います。</p>
+  <div class="diagram">
+    <div class="box be say say-w" data-say="Whose">Whose<span class="sub">だれの</span></div>
+    <div class="box comp say say-w" data-say="pen">pen<span class="sub">ペン</span></div>
+    <div class="box not say say-w" data-say="is">is<span class="sub">〜ですか</span></div>
+    <div class="box subj say say-w" data-say="this">this?<span class="sub">これは</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Whose pen is this?">Whose pen is this?</span> これはだれのペンですか。<br>
+  <span class="say say-s" data-say="It's mine.">It’s mine.</span> それは私のものです。<br>
+  <span class="say say-s" data-say="Whose umbrella is the blue one?">Whose umbrella is the blue one?</span> 青い傘はだれのものですか。<br>
+  <span class="say say-s" data-say="It's Mao's.">It’s Mao’s.</span> それは真央のものです。</p>
+</section>
+
+<!-- ===== 8 mine・yours / Which ===== -->
+<section id="mine">
+  <h2>mine・yours（〜のもの）</h2>
+  <p>「私のもの」「あなたのもの」と言う言葉があります。品詞は代名詞です。</p>
+  <div class="pills one">
+    <div class="pill"><span class="w say say-w" data-say="mine">mine</span><span>私のもの</span></div>
+    <div class="pill"><span class="w say say-w" data-say="yours">yours</span><span>あなたのもの</span></div>
+    <div class="pill"><span class="w say say-w" data-say="his">his</span><span>彼のもの</span></div>
+    <div class="pill"><span class="w say say-w" data-say="hers">hers</span><span>彼女のもの</span></div>
+    <div class="pill"><span class="w say say-w" data-say="ours">ours</span><span>私たちのもの</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="This bike is mine.">This bike is mine. / yours.</span> この自転車は私の／あなたのものです。<br>
+  <span class="say say-s" data-say="This bike is his.">This bike is his. / hers. / ours.</span> この自転車は彼の／彼女の／私たちのものです。<br>
+  <span class="say say-s" data-say="This bike is Ken's.">This bike is Ken’s.</span> この自転車は健のものです。</p>
+  <div class="note green">
+    <p><span class="ttl"><span class="en say say-w" data-say="my">my</span> と <span class="en say say-w" data-say="mine">mine</span> の違い</span><br>
+    <b class="en"><span class="say say-w" data-say="my">my</span> / <span class="say say-w" data-say="your">your</span> / <span class="say say-w" data-say="his">his</span> / <span class="say say-w" data-say="her">her</span></b> は「〜の」という意味で、後ろにものの名前が来ます（<span class="en say say-w" data-say="my bike">my bike</span> 私の自転車）。<br>
+    <b class="en"><span class="say say-w" data-say="mine">mine</span> / <span class="say say-w" data-say="yours">yours</span> / <span class="say say-w" data-say="hers">hers</span> / <span class="say say-w" data-say="ours">ours</span></b> は「〜のもの」という意味で、後ろにものの名前は来ません。</p>
+  </div>
+
+  <h2 style="margin-top:44px">Which 〜?（どちら）</h2>
+  <p><b class="en say say-w" data-say="which">which</b> は「どちら」という意味の疑問詞で、2つのものから選ぶときに使います。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Which umbrella is yours, the blue one or the yellow one?">Which umbrella is yours, the blue one or the yellow one?</span><br>
+  青いのと黄色いの、どちらの傘があなたのものですか。<br>
+  <span class="say say-s" data-say="The yellow one is mine.">The yellow one is mine.</span> 黄色いのが私のものです。</p>
+  <div class="diagram">
+    <span class="chunk">
+      <span class="box prep say say-w" data-say="the blue">the blue<span class="sub">青い</span></span>
+      <span class="box comp say say-w" data-say="one">one<span class="sub">もの（傘のこと）</span></span>
+    </span>
+  </div>
+  <p><b class="en say say-w" data-say="one">one</b> は、前に出てきたものの代わりに使う言葉です。ここでは傘の代わりです。<span class="en say say-w" data-say="the blue one">the blue one</span> で「青いの」という意味になります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Which pen case is yours, Mao?">Which pen case is yours, Mao?</span> 真央、どちらの筆箱があなたのものですか。　<span class="say say-s" data-say="The big one is.">The big one is.</span> 大きいほうです。</p>
+</section>
+
+<!-- ===== 9 favorite / I'd like to ===== -->
+<section id="favorite">
+  <h2>favorite（お気に入りの）</h2>
+  <p><b class="en say say-w" data-say="favorite">favorite</b> は「お気に入りの」という意味です。品詞は形容詞です。形容詞とは、ものの様子や性質を表す言葉のことです。ものの名前の前に置きます。</p>
+  <div class="diagram">
+    <span class="chunk">
+      <span class="box subj say say-w" data-say="Her">Her<span class="sub">彼女の</span></span>
+      <span class="box prep say say-w" data-say="favorite">favorite<span class="sub">お気に入りの</span></span>
+      <span class="box comp say say-w" data-say="school event">school event<span class="sub">学校行事</span></span>
+    </span>
+    <div class="box not say say-w" data-say="is">is<span class="sub">〜です</span></div>
+    <div class="box comp say say-w" data-say="Pajama Day">Pajama Day.<span class="sub">パジャマデー</span></div>
+  </div>
+  <p>枠の中は、ひとかたまりで、文の主語になっています。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Her favorite school event is Pajama Day.">Her favorite school event is Pajama Day.</span> 彼女のお気に入りの学校行事はパジャマデーです。<br>
+  <span class="say say-s" data-say="His favorite school event is Sports Day.">His favorite school event is Sports Day.</span> 彼のお気に入りの学校行事は体育祭です。<br>
+  <span class="say say-s" data-say="What is your favorite school event?">What is your favorite school event?</span> あなたのお気に入りの学校行事は何ですか。</p>
+
+  <h2 style="margin-top:44px">I’d like to talk about 〜.</h2>
+  <p>人やものについて話し始めるときの言い方です。そのままひとかたまりで覚えます。</p>
+  <div class="diagram">
+    <span class="chunk">
+      <span class="box subj say say-w" data-say="I'd like to talk about">I’d like to talk about<span class="sub">〜について話したいです</span></span>
+    </span>
+    <div class="box comp say say-w" data-say="my cousin Jenny">my cousin Jenny.<span class="sub">私のいとこのジェニー</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I'd like to talk about my cousin Jenny.">I’d like to talk about my cousin Jenny.</span> 私のいとこのジェニーについて話したいです。<br>
+  <span class="say say-s" data-say="I'd like to talk about my friend.">I’d like to talk about my friend.</span> 私の友だちについて話したいです。</p>
+  <div class="note rose">
+    <p><b class="en say say-w" data-say="would like to">would like to 〜</b> は、『〜したいです』という意味のひとかたまりです。<b class="en say say-w" data-say="I'd">I’d</b> は <span class="en say say-w" data-say="I would">I would</span> を短くした形です。<b class="en say say-w" data-say="I'd like to">I’d like to 〜</b> で『私は〜したいです』、質問では <b class="en say say-w" data-say="Would you like to">Would you like to 〜?</b>（〜したいですか）となります。</p>
+  </div>
+  <div class="note blue">
+    <p><span class="ttl"><span class="en say say-w" data-say="very">very</span> の置き場所</span>　<span class="small" style="color:#8a97a1">復習</span><br>
+    <span class="en-b say say-s" data-say="She likes anime very much.">She likes anime very much.</span> 彼女はアニメがとても好きです。（文の最後）<br>
+    <span class="en-b say say-s" data-say="He sews very well.">He sews very well.</span> 彼はとても上手に縫います。（文の最後）<br>
+    <span class="en-b say say-s" data-say="He eats curry and rice very often.">He eats curry and rice very often.</span> 彼はとてもよくカレーライスを食べます。（文の最後）<br>
+    どれも文の最後に置きます。</p>
+  </div>
+</section>
+
+<!-- ===== 10 新しい言葉の一覧 ===== -->
+<section id="words">
+  <h2>新しい言葉の一覧</h2>
+  <h3>教科・学校</h3>
+  <div class="pills">
+    <div class="pill"><span class="w say say-w" data-say="home economics">home economics</span><span>家庭科</span></div>
+    <div class="pill"><span class="w say say-w" data-say="science">science</span><span>理科</span></div>
+    <div class="pill"><span class="w say say-w" data-say="music">music</span><span>音楽</span></div>
+    <div class="pill"><span class="w say say-w" data-say="drawing">drawing</span><span>絵を描くこと</span></div>
+    <div class="pill"><span class="w say say-w" data-say="school event">school event</span><span>学校行事</span></div>
+    <div class="pill"><span class="w say say-w" data-say="uniform">uniform</span><span>制服</span></div>
+    <div class="pill"><span class="w say say-w" data-say="elementary school">elementary school</span><span>小学校</span></div>
+    <div class="pill"><span class="w say say-w" data-say="junior high school">junior high school</span><span>中学校</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="She is an elementary school student.">She is an elementary school student.</span> 彼女は小学生です。<br>
+  <span class="say say-s" data-say="He is a junior high school student.">He is a junior high school student.</span> 彼は中学生です。</p>
+
+  <h3>その他</h3>
+  <div class="pills">
+    <div class="pill"><span class="w say say-w" data-say="design">design</span><span>デザイン</span></div>
+    <div class="pill"><span class="w say say-w" data-say="clothes">clothes</span><span>服</span></div>
+    <div class="pill"><span class="w say say-w" data-say="pajamas">pajamas</span><span>パジャマ</span></div>
+    <div class="pill"><span class="w say say-w" data-say="character">character</span><span>登場人物</span></div>
+    <div class="pill"><span class="w"><span class="say say-w" data-say="company">company</span> / <span class="say say-w" data-say="companies">companies</span></span><span>会社</span></div>
+    <div class="pill"><span class="w say say-w" data-say="charity">charity</span><span>慈善</span></div>
+    <div class="pill"><span class="w say say-w" data-say="hospital">hospital</span><span>病院</span></div>
+    <div class="pill"><span class="w say say-w" data-say="umbrella">umbrella</span><span>傘</span></div>
+    <div class="pill"><span class="w say say-w" data-say="bike">bike</span><span>自転車</span></div>
+    <div class="pill"><span class="w say say-w" data-say="pen case">pen case</span><span>筆箱</span></div>
+  </div>
+  <div class="pills one">
+    <div class="pill warn"><b>注意</b>　<b class="en say say-w" data-say="clothes">clothes</b> <span class="en">/kloʊðz/</span>（クロウズ）：<span class="en">e</span> は読まず、最後は「ズ」と読みます。</div>
+  </div>
+  <p><span class="en say say-w" data-say="companies">companies</span> は <span class="en say say-w" data-say="company">company</span> の複数形です。<span class="en">y</span> が <span class="en">i</span> に変わって <span class="en">es</span> が付きます。</p>
+
+  <h3>動きの言葉</h3>
+  <p>〜のところに、文の「なに」が入ります。</p>
+  <div class="pills">
+    <div class="pill"><span class="w say say-w" data-say="sew">sew</span><span>〜を縫う・縫う</span></div>
+    <div class="pill"><span class="w say say-w" data-say="make">make</span><span>〜を作る</span></div>
+    <div class="pill"><span class="w say say-w" data-say="draw">draw</span><span>〜を描く</span></div>
+    <div class="pill"><span class="w say say-w" data-say="speak">speak</span><span>〜を話す</span></div>
+    <div class="pill"><span class="w say say-w" data-say="live in">live in 〜</span><span>〜に住む</span></div>
+    <div class="pill"><span class="w say say-w" data-say="support">support</span><span>〜を支援する</span></div>
+    <div class="pill"><span class="w say say-w" data-say="join">join</span><span>〜に参加する</span></div>
+    <div class="pill"><span class="w say say-w" data-say="work">work</span><span>働く</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="They support sick children in hospitals.">They support sick children in hospitals.</span> 彼らは病院の病気の子どもたちを支援します。</p>
+</section>
+
+<!-- ===== 11 練習 ===== -->
+<section id="practice">
+  <h2>練習</h2>
+  <p>空欄に入る言葉を書いてみましょう。</p>
+  <p class="q">1.　<span class="en"><span class="say say-w" data-say="Meg">Meg</span> <span class="blank"></span> <span class="say say-w" data-say="music">music</span>.</span> メグは音楽が好きです。（<span class="en say say-w" data-say="like">like</span>）</p>
+  <p class="q">2.　<span class="en"><span class="say say-w" data-say="I">I</span> <span class="blank"></span> <span class="say say-w" data-say="tennis">tennis</span>.</span> 私はテニスをします。（<span class="en say say-w" data-say="play">play</span>）</p>
+  <p class="q">3.　<span class="en"><span class="say say-w" data-say="He">He</span> <span class="blank"></span> <span class="say say-w" data-say="cook">cook</span>.</span> 彼は料理をしません。</p>
+  <p class="q">4.　<span class="en"><span class="say say-w" data-say="She">She</span> <span class="say say-w" data-say="doesn't">doesn’t</span> <span class="blank"></span> <span class="say say-w" data-say="science">science</span>.</span> 彼女は理科が好きではありません。（<span class="en say say-w" data-say="like">like</span>）</p>
+  <p class="q">5.　<span class="en"><span class="blank"></span> <span class="say say-w" data-say="Eri">Eri</span> <span class="say say-w" data-say="play">play</span> <span class="say say-w" data-say="tennis">tennis</span>?</span> エリはテニスをしますか。</p>
+  <p class="q">6.　<span class="en"><span class="say say-w" data-say="What">What</span> <span class="say say-w" data-say="does">does</span> <span class="say say-w" data-say="he">he</span> <span class="blank"></span>?</span> 彼は何を作りますか。（<span class="en say say-w" data-say="make">make</span>）</p>
+  <p class="q">7.　<span class="en"><span class="say say-w" data-say="He">He</span> <span class="blank"></span> <span class="say say-w" data-say="a sister">a sister</span>.</span> 彼には姉（妹）がいます。（<span class="en say say-w" data-say="have">have</span>）</p>
+  <p class="q">8.　<span class="en"><span class="blank"></span> <span class="say say-w" data-say="pen">pen</span> <span class="say say-w" data-say="is">is</span> <span class="say say-w" data-say="this">this</span>?</span> これはだれのペンですか。</p>
+  <p class="q">9.　<span class="en"><span class="say say-w" data-say="This">This</span> <span class="say say-w" data-say="bike">bike</span> <span class="say say-w" data-say="is">is</span> <span class="blank"></span>.</span> この自転車は私のものです。</p>
+  <p class="q">10.　<span class="en"><span class="say say-w" data-say="Her">Her</span> <span class="blank"></span> <span class="say say-w" data-say="school event">school event</span> <span class="say say-w" data-say="is">is</span> <span class="say say-w" data-say="Pajama Day">Pajama Day</span>.</span><br>彼女のお気に入りの学校行事はパジャマデーです。</p>
+
+  <details class="answer">
+    <summary>答えを見る</summary>
+    <div class="ans">
+      <b>答え</b><br>
+      1. <span class="en say say-w" data-say="likes">likes</span>　2. <span class="en say say-w" data-say="play">play</span>　3. <span class="en say say-w" data-say="doesn't">doesn’t</span>　4. <span class="en say say-w" data-say="like">like</span>　5. <span class="en say say-w" data-say="Does">Does</span><br>
+      6. <span class="en say say-w" data-say="make">make</span>　7. <span class="en say say-w" data-say="has">has</span>　8. <span class="en say say-w" data-say="Whose">Whose</span>　9. <span class="en say say-w" data-say="mine">mine</span>　10. <span class="en say say-w" data-say="favorite">favorite</span>
+    </div>
+  </details>
+
+  <div class="note pink">
+    <p>間違えたところは、そのページに戻って図をもう一度見てみましょう。特に、<b class="en">s</b> がどこに付いているかを見ると分かります。</p>
+  </div>
+</section>
+
+<!-- ===== 12 型＋チェックリスト ===== -->
+<section id="talk">
+  <h2>友だちや家族について話そう</h2>
+  <p>型に言葉を入れて、友だちや家族のことを話してみましょう。主語が1人なので、動きの言葉に <b class="en">s</b> を付けることを忘れずに。</p>
+  <div class="template">
+    <p><span class="say say-w" data-say="I'd like to talk about">I’d like to talk about</span> <span class="blank"></span>.</p>
+    <p><span class="say say-w" data-say="He">He</span> / <span class="say say-w" data-say="She">She</span> <span class="say say-w" data-say="lives in">lives in</span> <span class="blank"></span>.</p>
+    <p><span class="say say-w" data-say="He">He</span> / <span class="say say-w" data-say="She">She</span> <span class="say say-w" data-say="is">is</span> <span class="say say-w" data-say="a">a</span> <span class="blank"></span> <span class="say say-w" data-say="student">student</span>.</p>
+    <p><span class="say say-w" data-say="His">His</span> / <span class="say say-w" data-say="Her">Her</span> <span class="say say-w" data-say="favorite">favorite</span> <span class="say say-w" data-say="school event">school event</span> <span class="say say-w" data-say="is">is</span> <span class="blank"></span>.</p>
+    <p><span class="say say-w" data-say="He">He</span> / <span class="say say-w" data-say="She">She</span> <span class="say say-w" data-say="likes">likes</span> <span class="blank"></span> <span class="say say-w" data-say="very much">very much</span>.</p>
+  </div>
+
+  <h3>見本</h3>
+  <p class="sent-line"><span class="say say-s" data-say="I'd like to talk about my cousin Jenny.">I’d like to talk about my cousin Jenny.</span> 私のいとこのジェニーについて話したいです。<br>
+  <span class="say say-s" data-say="She lives in New York.">She lives in New York.</span> 彼女はニューヨークに住んでいます。<br>
+  <span class="say say-s" data-say="She is an elementary school student.">She is an elementary school student.</span> 彼女は小学生です。<br>
+  <span class="say say-s" data-say="Her favorite school event is Pajama Day.">Her favorite school event is Pajama Day.</span> 彼女のお気に入りの学校行事はパジャマデーです。<br>
+  <span class="say say-s" data-say="She likes anime very much.">She likes anime very much.</span> 彼女はアニメがとても好きです。</p>
+
+  <h3>チェックリスト</h3>
+  <ul class="check">
+    <li><span class="sq"></span><span>主語が1人のとき、動きの言葉に <span class="en">s</span> を付けられる。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="have">have</span> が <span class="en say say-w" data-say="has">has</span> になることが分かる。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="doesn't">doesn’t</span> の後ろは元の形にできる。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="Does he">Does he 〜?</span> と質問して、<span class="en say say-w" data-say="Yes, he does.">Yes, he does.</span> と答えられる。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="What does he make?">What does he make?</span> と聞ける。</span></li>
+    <li><span class="sq"></span><span>名前の後ろの <span class="en">’s</span> が「〜の」という意味だと分かる。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="Whose">Whose 〜?</span> と聞いて、<span class="en say say-w" data-say="It's mine.">It’s mine.</span> と答えられる。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="Which">Which 〜?</span> で、どちらかを聞ける。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="favorite">favorite</span> を使って、お気に入りを言える。</span></li>
+    <li><span class="sq"></span><span><span class="en say say-w" data-say="I'd like to talk about">I’d like to talk about 〜.</span> で話し始められる。</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Program 5 説明書（教科書 p.62〜70）</span>
+  <span>ver9　HTML版</span>
+</footer>
+</main>
+
+<script>
+(function () {
+  var AUDIO_BASE = "https://sophie-mm.github.io/my-voice-english-trial/audio/";
+  var AUDIO = {
+  "But he doesn't cook.": "a867-but-he-doesnt-cook.mp3",
+  "Daniel's uncle likes Pajama Day.": "a988-daniels-uncle-likes-pajama-day.mp3",
+  "Does": "a359-does.mp3",
+  "Does Eri play tennis?": "a1011-does-eri-play-tennis.mp3",
+  "Does Wakame have any sisters?": "a925-does-wakame-have-any-sisters.mp3",
+  "Does he work in pajamas all day?": "a971-does-he-work-in-pajamas-all-day.mp3",
+  "Does your brother make clothes?": "a869-does-your-brother-make-clothes.mp3",
+  "Eri": "a1008-eri.mp3",
+  "Eri does not play tennis.": "a1010-eri-does-not-play-tennis.mp3",
+  "Eri plays tennis.": "a1009-eri-plays-tennis.mp3",
+  "He": "a709-he.mp3",
+  "He doesn't have any sisters.": "a882-he-doesnt-have-any-sisters.mp3",
+  "He eats curry and rice very often.": "a892-he-eats-curry-and-rice-very-often.mp3",
+  "He has a sister.": "a923-he-has-a-sister.mp3",
+  "He is a junior high school student.": "a1005-he-is-a-junior-high-school-student.mp3",
+  "He makes pajamas.": "a874-he-makes-pajamas.mp3",
+  "He sews very well.": "a865-he-sews-very-well.mp3",
+  "Her": "a607-her.mp3",
+  "Her favorite school event is Pajama Day.": "a1000-her-favorite-school-event-is-pajama-day.mp3",
+  "His": "a264-his.mp3",
+  "His favorite school event is Sports Day.": "a1006-his-favorite-school-event-is-sports-day.mp3",
+  "I": "a010-i.mp3",
+  "I play tennis.": "a347-i-play-tennis.mp3",
+  "I'd": "a995-id.mp3",
+  "I'd like to talk about my cousin Jenny.": "a997-id-like-to-talk-about-my-cousin-jenny.mp3",
+  "I'd like to talk about my friend.": "a1003-id-like-to-talk-about-my-friend.mp3",
+  "Is this your brother's design?": "a860-is-this-your-brothers-design.mp3",
+  "It's Mao's.": "a1023-its-maos.mp3",
+  "It's mine.": "a1036-its-mine.mp3",
+  "John speaks Japanese.": "a907-john-speaks-japanese.mp3",
+  "Mao's": "a1022-maos.mp3",
+  "Meg": "a875-meg.mp3",
+  "Meg likes music.": "a876-meg-likes-music.mp3",
+  "My brother likes home economics.": "a863-my-brother-likes-home-economics.mp3",
+  "My friend reads books.": "a904-my-friend-reads-books.mp3",
+  "No, he doesn't.": "a881-no-he-doesnt.mp3",
+  "Pajama Day": "a951-pajama-day.mp3",
+  "She": "a613-she.mp3",
+  "She doesn't like her school uniform.": "a945-she-doesnt-like-her-school-uniform.mp3",
+  "She doesn't like science.": "a877-she-doesnt-like-science.mp3",
+  "She has a sister.": "a927-she-has-a-sister.mp3",
+  "She is an elementary school student.": "a999-she-is-an-elementary-school-student.mp3",
+  "She likes anime very much.": "a1002-she-likes-anime-very-much.mp3",
+  "She lives in New York.": "a942-she-lives-in-new-york.mp3",
+  "Some companies have Pajama Day too.": "a965-some-companies-have-pajama-day-too.mp3",
+  "The big one is.": "a1040-the-big-one-is.mp3",
+  "The yellow one is mine.": "a1019-the-yellow-one-is-mine.mp3",
+  "They support sick children in hospitals.": "a984-they-support-sick-children-in-hospitals.mp3",
+  "This": "a107-this.mp3",
+  "This bike is Ken's.": "a1033-this-bike-is-kens.mp3",
+  "This bike is his.": "a1027-this-bike-is-his.mp3",
+  "This bike is mine.": "a1025-this-bike-is-mine.mp3",
+  "What": "a430-what.mp3",
+  "What does he make?": "a871-what-does-he-make.mp3",
+  "What is your favorite school event?": "a938-what-is-your-favorite-school-event.mp3",
+  "Which": "a1013-which.mp3",
+  "Which pen case is yours, Mao?": "a1038-which-pen-case-is-yours-mao.mp3",
+  "Which umbrella is yours, the blue one or the yellow one?": "a1017-which-umbrella-is-yours-the-blue-one-or-the-yellow-one.mp3",
+  "Whose": "a1020-whose.mp3",
+  "Whose pen is this?": "a1035-whose-pen-is-this.mp3",
+  "Whose umbrella is the blue one?": "a1021-whose-umbrella-is-the-blue-one.mp3",
+  "Yes, he does.": "a870-yes-he-does.mp3",
+  "Yes, she does.": "a926-yes-she-does.mp3",
+  "Yes.": "a081-yes.mp3",
+  "You play tennis.": "a349-you-play-tennis.mp3",
+  "a": "a032-a.mp3",
+  "bike": "a1024-bike.mp3",
+  "character": "a936-character.mp3",
+  "charity": "a978-charity.mp3",
+  "clothes": "a868-clothes.mp3",
+  "companies": "a964-companies.mp3",
+  "cook": "a251-cook.mp3",
+  "design": "a859-design.mp3",
+  "do": "a210-do.mp3",
+  "does": "a359-does.mp3",
+  "doesn't": "a866-doesnt.mp3",
+  "draw": "a275-draw.mp3",
+  "drawing": "a885-drawing.mp3",
+  "draws": "a887-draws.mp3",
+  "eat": "a373-eat.mp3",
+  "eats": "a891-eats.mp3",
+  "favorite": "a757-favorite.mp3",
+  "has": "a922-has.mp3",
+  "have": "a200-have.mp3",
+  "he": "a709-he.mp3",
+  "her": "a607-her.mp3",
+  "hers": "a1028-hers.mp3",
+  "his": "a264-his.mp3",
+  "hospital": "a1498-hospital.mp3",
+  "is": "a532-is.mp3",
+  "it": "a636-it.mp3",
+  "it's": "a663-its.mp3",
+  "join": "a977-join.mp3",
+  "like": "a110-like.mp3",
+  "likes": "a861-likes.mp3",
+  "live": "a1143-live.mp3",
+  "lives": "a941-lives.mp3",
+  "make": "a256-make.mp3",
+  "makes": "a872-makes.mp3",
+  "mine": "a1018-mine.mp3",
+  "music": "a152-music.mp3",
+  "my": "a117-my.mp3",
+  "not": "a008-not.mp3",
+  "one": "a327-one.mp3",
+  "ours": "a1030-ours.mp3",
+  "pajamas": "a873-pajamas.mp3",
+  "pen": "a1034-pen.mp3",
+  "play": "a222-play.mp3",
+  "plays": "a893-plays.mp3",
+  "read": "a246-read.mp3",
+  "reads": "a903-reads.mp3",
+  "science": "a174-science.mp3",
+  "sews": "a864-sews.mp3",
+  "she": "a613-she.mp3",
+  "speak": "a385-speak.mp3",
+  "speaks": "a906-speaks.mp3",
+  "student": "a033-student.mp3",
+  "support": "a980-support.mp3",
+  "tennis": "a239-tennis.mp3",
+  "this": "a107-this.mp3",
+  "umbrella": "a1014-umbrella.mp3",
+  "uniform": "a944-uniform.mp3",
+  "very": "a272-very.mp3",
+  "watch": "a244-watch.mp3",
+  "watches": "a356-watches.mp3",
+  "what": "a430-what.mp3",
+  "work": "a969-work.mp3",
+  "you": "a014-you.mp3",
+  "your": "a212-your.mp3",
+  "yours": "a1015-yours.mp3"
+};
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  var current = null;
+  var player = null;
+  function clearPlaying(el) {
+    el.classList.remove('playing');
+    if (current === el) current = null;
+  }
+  function speak(el, text) {
+    if (!window.speechSynthesis) { clearPlaying(el); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = function () { clearPlaying(el); };
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (player) { player.pause(); player = null; }
+    if (current) current.classList.remove('playing');
+    current = el;
+    el.classList.add('playing');
+    var file = AUDIO[text];
+    if (file) {
+      player = new Audio(AUDIO_BASE + file);
+      player.onended = function () { clearPlaying(el); };
+      player.onerror = function () { speak(el, text); };
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { speak(el, text); });
+    } else {
+      speak(el, text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
