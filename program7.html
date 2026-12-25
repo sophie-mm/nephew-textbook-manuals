@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>教科書の説明書 Program 7</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: #fff; color: #21303c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 18px; line-height: 1.85;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .en, .box, td.en-cell, .sent, .words .w { font-family: "Liberation Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 22px 70px; }
+  p { margin: 0 0 14px; }
+  b.en { color: #174a66; font-weight: 700; }
+  section { margin-top: 54px; }
+  h2 { color: #174a66; font-size: 32px; line-height: 1.35; margin: 0 0 18px; padding-bottom: 8px; border-bottom: 4px solid #f2b6c4; }
+  h3 { color: #9e3d5e; font-size: 23px; line-height: 1.45; margin: 30px 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+
+  .say { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+  .say:active { background: #fdeef2; }
+  .say.playing { background: #fde3ea; box-shadow: 0 0 0 2px #f2a0b5; }
+  .say-w { display: inline-block; padding: 2px 3px; margin: 0 -3px; }
+  .say-s::before { content: "🔊"; font-size: 0.72em; margin-right: 0.35em; vertical-align: 0.18em; pointer-events: none; }
+  .say-s { padding: 2px 3px; margin: -2px -3px; display: inline-block; }
+
+  .paw { font-size: 44px; line-height: 1; color: #f2a0b5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+  .badge { border-radius: 999px; padding: 3px 18px; font-weight: 700; color: #fff; font-size: 17px; line-height: 1.7; }
+  .badge.navy { background: #174a66; }
+  .badge.pink { background: #f2a0b5; }
+  h1 { color: #174a66; font-size: 46px; line-height: 1.35; margin: 0 0 18px; }
+  .lead { font-size: 20px; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .card { border-radius: 18px; padding: 16px 20px 12px; border: 1.5px solid; }
+  .card .sent { display: block; color: #174a66; font-weight: 700; font-size: 23px; line-height: 1.55; margin-bottom: 4px; }
+  .card.pink  { background: #fdf0f3; border-color: #f0cbd4; }
+  .card.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note { border-radius: 18px; padding: 16px 20px 8px; border: 1.5px solid; margin: 18px 0; }
+  .note.cream { background: #fff8e6; border-color: #eed9a8; }
+  .note.green { background: #eef7ea; border-color: #c4dcb8; }
+  .note.blue  { background: #eef6fa; border-color: #c8dde8; }
+  .note h3 { margin-top: 0; }
+  .small { color: #6b7a85; font-size: 16px; }
+
+  .toc { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 16px 20px 10px; margin-top: 22px; }
+  .toc h3 { color: #21303c; margin: 0 0 8px; font-size: 21px; }
+  .toc a { color: #21303c; text-decoration: none; display: inline-block; padding: 4px 2px; margin-right: 18px; }
+  .toc a b { color: #9e3d5e; margin-right: 8px; }
+  .toc a:hover { text-decoration: underline; }
+
+  .map-card { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 14px 20px 10px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #e88aa5; color: #fff; font-weight: 700; font-size: 18px; margin-right: 10px; vertical-align: -6px; flex: none; }
+  .map-card .ttl { font-weight: 700; font-size: 20px; }
+  .map-card .sent { display: block; color: #174a66; font-weight: 700; font-size: 21px; line-height: 1.6; }
+
+  /* 文の組み立て図の箱（色＝品詞・役割） */
+  .diagram { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 18px 0 10px; }
+  .box { border: 2.5px solid; border-radius: 14px; padding: 8px 18px; font-size: 25px; font-weight: 700; line-height: 1.4; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 58px; }
+  .box .sub { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; font-size: 15px; font-weight: 400; line-height: 1.5; color: #44586a; }
+  .box.subj { background: #dcecfb; border-color: #6aa6d8; }
+  .box.help { background: #fdf3cf; border-color: #dfba4e; }
+  .box.verb { background: #fde3ea; border-color: #e58aa5; }
+  .box.qw   { background: #fde3ea; border-color: #e58aa5; }
+  .box.noun { background: #e6f3d8; border-color: #8fbf6a; }
+  .box.adj  { background: #eee4f7; border-color: #b18fd6; }
+  .box.adv  { background: #e9e2f7; border-color: #a58fd6; }
+  .box.prep { background: #fdeeda; border-color: #e0a458; }
+  .box.say-w { margin: 0; }
+  .chunk { border: 3.5px solid #9e3d5e; border-radius: 22px; padding: 12px; display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+  .sent-line { font-size: 21px; margin: 6px 0 18px; }
+  .sent-line .say-s { color: #174a66; font-weight: 700; }
+
+  /* 質問の矢印図 */
+  .arrow-diagram { max-width: 720px; margin: 18px 0 8px; }
+  .arrow-row { display: grid; grid-template-columns: 0.85fr 0.85fr 1.7fr; gap: 10px; align-items: stretch; }
+  .arrow-row .box { padding: 8px 8px; }
+  .arrow-mid { position: relative; height: 64px; }
+  .arrow-mid svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .arrow-mid .lbl { position: absolute; left: 30%; top: 20px; color: #9e3d5e; font-weight: 700; white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 18px; line-height: 1.7; }
+  th, td { border: 1.5px solid #c8dde8; padding: 8px 14px; text-align: left; vertical-align: middle; }
+  th { background: #e8f2f8; color: #174a66; padding: 10px 14px; }
+  td.en-cell { color: #174a66; font-weight: 700; }
+
+  /* 青い枠＝左グループ＋意味／緑の枠＝右グループ＋意味 */
+  .pron-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 20px; align-items: stretch; }
+  .pron-wrap .frame { border: 3px solid; border-radius: 16px; overflow: hidden; }
+  .pron-wrap .frame.blue { border-color: #5b8db8; }
+  .pron-wrap .frame.green { border-color: #6fa653; }
+  .pron-wrap table { margin: 0; height: 100%; }
+  .pron-wrap th, .pron-wrap td { text-align: center; }
+  .pron-wrap .frame.blue th { background: #d9ecfa; }
+  .pron-wrap .frame.blue td { background: #f2f8fc; }
+  .pron-wrap .frame.green th { background: #e2f2d8; color: #2f6b35; }
+  .pron-wrap .frame.green td { background: #f4faf0; border-color: #c4dcb8; }
+  .pron-wrap td.en-cell { font-size: 21px; line-height: 1.35; }
+  .pron { display: block; font-size: 13.5px; font-weight: 400; color: #6b7a85; font-family: "Liberation Sans", Arial, sans-serif; }
+
+  .words { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 16px 0 20px; }
+  .word { display: flex; align-items: center; gap: 14px; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 999px; padding: 6px 18px; font-size: 16.5px; line-height: 1.55; }
+  .words .w { color: #174a66; font-weight: 700; font-size: 19px; min-width: 150px; flex: none; }
+
+  .q { display: flex; align-items: baseline; gap: 4px; margin: 0 0 14px; font-size: 20px; }
+  .q .num { align-self: center; }
+  .blank { display: inline-block; min-width: 74px; border-bottom: 3px solid #7fb3d9; height: 1em; vertical-align: -2px; margin: 0 4px; }
+  details.answer { margin: 22px 0; background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 6px 20px; }
+  details.answer summary { cursor: pointer; font-weight: 700; color: #174a66; padding: 10px 0; min-height: 44px; }
+  details.answer .ans { padding-bottom: 12px; line-height: 2.1; }
+  .template { background: #eef6fa; border: 1.5px solid #c8dde8; border-radius: 18px; padding: 18px 22px 10px; font-size: 24px; line-height: 2.0; color: #174a66; font-weight: 700; }
+  .template .blank { min-width: 200px; }
+  .check { list-style: none; padding: 0; font-size: 20px; }
+  .check li { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .check .sq { flex: none; width: 24px; height: 24px; border: 3px solid #e88aa5; border-radius: 6px; align-self: center; background: #fff; }
+  footer { margin-top: 60px; border-top: 1.5px solid #e3ebf0; padding-top: 12px; color: #8a97a1; font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    main { padding: 20px 16px 60px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    h3 { font-size: 21px; }
+    .lead { font-size: 18px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .sent { font-size: 21px; }
+    .box { font-size: 20px; padding: 7px 12px; min-height: 52px; }
+    .box .sub { font-size: 13px; }
+    .chunk { padding: 10px 8px; gap: 7px; }
+    table { font-size: 15.5px; }
+    th, td { padding: 7px 8px; }
+    th { padding: 8px; }
+    .pron-wrap { gap: 8px; }
+    .pron-wrap table { font-size: 15px; }
+    .pron-wrap td.en-cell { font-size: 17px; }
+    .pron-wrap th, .pron-wrap td { padding: 6px 4px; }
+    .pron { font-size: 11.5px; }
+    .words { grid-template-columns: 1fr; }
+    .words .w { min-width: 140px; font-size: 18px; }
+    .template { font-size: 20px; padding: 14px 16px 8px; }
+    .template .blank { min-width: 130px; }
+    .q { font-size: 18px; }
+    .check { font-size: 18px; }
+    .arrow-mid .lbl { left: 26%; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== 表紙 ===== -->
+<header>
+  <div class="paw"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#f2a0b5"><ellipse cx="9" cy="20" rx="5.5" ry="8" transform="rotate(-18 9 20)"/><ellipse cx="20" cy="10" rx="5.5" ry="8.5" transform="rotate(-6 20 10)"/><ellipse cx="32" cy="10" rx="5.5" ry="8.5" transform="rotate(6 32 10)"/><ellipse cx="43" cy="20" rx="5.5" ry="8" transform="rotate(18 43 20)"/><ellipse cx="26" cy="34" rx="13" ry="10"/></g></svg></div>
+  <div class="badges">
+    <span class="badge navy">教科書 p.82〜92</span>
+    <span class="badge pink">ver1</span>
+  </div>
+  <h1>Program 7 説明書<br>町にあるものと行き方を話そう</h1>
+  <p class="lead">「私の家の近くに図書館があります。」「この町にはコンビニがありますか。」「バスで行きます。」<br>
+  この Program では、以下のような文が理解でき、町にあるものや行き方を英語で言ったり、聞いたりできるようになります。</p>
+  <div class="cards">
+    <div class="card pink">
+      <span class="sent say say-s" data-say="There is a library near my house.">There is a library near my house.</span>
+      私の家の近くに図書館があります。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="How do you come to school?">How do you come to school?</span>
+      あなたはどうやって学校へ来ますか。
+    </div>
+  </div>
+  <h3>この説明書の使い方</h3>
+  <ul>
+    <li>図の色は、文の中の役割を表しています。同じ色は、同じ仕事をしています（同じ品詞です）。</li>
+    <li>枠で囲んだところは、ひとかたまりで覚えます。</li>
+    <li>英語の文の下には、日本語の意味を書いてあります。</li>
+    <li>英語の音声が流れます。単語は、その単語を押してください。文は、文頭の 🔊 マークを押してください。</li>
+  </ul>
+  <nav class="toc">
+    <h3>目次</h3>
+    <a href="#map"><b>2</b>この Program の地図／There is 〜.</a>
+    <a href="#there-are"><b>3</b>There are 〜.／場所の言い方</a>
+    <a href="#are-there"><b>4</b>Are there any 〜?／some と any</a>
+    <a href="#how"><b>5</b>How do you go/come 〜?／by 〜・on foot</a>
+    <a href="#how-can"><b>6</b>How can we go there?／a lot of 〜・something sweet・usually</a>
+    <a href="#famous"><b>7</b>famous for 〜／look like 〜・be like 〜</a>
+    <a href="#show"><b>8</b>show you around／someday／便利な言い方</a>
+    <a href="#directions"><b>9</b>道案内（1階・2階・3階）</a>
+    <a href="#words"><b>10</b>新しい言葉の一覧</a>
+    <a href="#practice"><b>11</b>練習</a>
+    <a href="#mytown"><b>12</b>自分の町について話そう／チェックリスト</a>
+  </nav>
+</header>
+
+<!-- ===== 2 地図・There is ===== -->
+<section id="map">
+  <h2>この Program の地図</h2>
+  <p>終わるころには、次のことが言えるようになります。</p>
+  <div class="cards">
+    <div class="map-card"><span class="num">1</span><span class="ttl">あるものを言う</span>
+      <span class="sent say say-s" data-say="There is a zoo near my house.">There is a zoo near my house.</span></div>
+    <div class="map-card"><span class="num">2</span><span class="ttl">あるか聞く</span>
+      <span class="sent say say-s" data-say="Are there any convenience stores?">Are there any convenience stores?</span></div>
+    <div class="map-card"><span class="num">3</span><span class="ttl">行き方を聞く</span>
+      <span class="sent say say-s" data-say="How do you go to Fukuoka?">How do you go to Fukuoka?</span></div>
+    <div class="map-card"><span class="num">4</span><span class="ttl">乗り物を言う</span>
+      <span class="sent say say-s" data-say="I go to Fukuoka by plane.">I go to Fukuoka by plane.</span></div>
+    <div class="map-card"><span class="num">5</span><span class="ttl">有名な理由を言う</span>
+      <span class="sent say say-s" data-say="Australia is famous for its rich nature.">Australia is famous for its rich nature.</span></div>
+    <div class="map-card"><span class="num">6</span><span class="ttl">道を教える</span>
+      <span class="sent say say-s" data-say="Go up the stairs, and turn left.">Go up the stairs, and turn left.</span></div>
+  </div>
+
+  <h2 style="margin-top:44px"><span class="en">There is 〜.</span>（〜があります・います）</h2>
+  <p><b class="en say say-w" data-say="there">there</b> は、ここでは「そこに」という意味ではなく、<b class="en say say-w" data-say="is">is</b> と一緒になって「〜があります・います」と言うための言葉です。ひとかたまりで覚えます。</p>
+  <div class="diagram">
+    <div class="chunk">
+      <div class="box adv say say-w" data-say="There">There<span class="sub">（あります）</span></div>
+      <div class="box help say say-w" data-say="is">is<span class="sub">あります・います</span></div>
+    </div>
+    <div class="box noun say say-w" data-say="a library">a library<span class="sub">図書館が</span></div>
+    <div class="box prep say say-w" data-say="near my house">near my house.<span class="sub">私の家の近くに</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="There is a library near my house.">There is a library near my house.</span> 私の家の近くに図書館があります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There is a zoo near my house.">There is a zoo near my house.</span> 私の家の近くに動物園があります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There is an amusement park near my house.">There is an amusement park near my house.</span> 私の家の近くに遊園地があります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There is a lion by the pond.">There is a lion by the pond.</span> 池のそばにライオンが1頭います。</p>
+  <div class="note green">
+    <p>ものが1つのときは <b class="en say say-w" data-say="is">is</b> を使います。人のときも動物のときも、「います」と言えます。なぜ <b class="en say say-w" data-say="a">a</b> が付くかというと、1つのものを言うときの決まりだからです。</p>
+  </div>
+</section>
+
+<!-- ===== 3 There are・場所 ===== -->
+<section id="there-are">
+  <h2><span class="en">There are 〜.</span>（複数）</h2>
+  <p><b>複数</b>とは、2つ以上のことです。ものが2つ以上のときは、<b class="en say say-w" data-say="is">is</b> ではなく <b class="en say say-w" data-say="are">are</b> を使います。</p>
+  <div class="diagram">
+    <div class="chunk">
+      <div class="box adv say say-w" data-say="There">There<span class="sub">（あります）</span></div>
+      <div class="box help say say-w" data-say="are">are<span class="sub">あります・います</span></div>
+    </div>
+    <div class="box noun say say-w" data-say="three parks">three parks<span class="sub">公園が3つ</span></div>
+    <div class="box prep say say-w" data-say="in this town">in this town.<span class="sub">この町に</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="There are three parks in this town.">There are three parks in this town.</span> この町には公園が3つあります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There are three quokkas next to the gate.">There are three quokkas next to the gate.</span> 門の隣にクオッカが3匹います。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There are two turtles near the elephant.">There are two turtles near the elephant.</span> ゾウの近くにカメが2匹います。</p>
+  <div class="note blue">
+    <p><b><span class="en">is</span> か <span class="en">are</span> かは、後ろのものの数で決まります。</b><br>
+    1つなら <b class="en say say-s" data-say="There is a park.">There is a park.</b>、2つ以上なら <b class="en say say-s" data-say="There are three parks.">There are three parks.</b> です。<br>
+    これは、Program 4 で Who/What の質問の is/are を答えの数で決めたのと同じ考え方です。</p>
+  </div>
+
+  <h2 style="margin-top:44px">場所の言い方</h2>
+  <p>場所を表す言葉は、文の最後に置きます。<b class="en say say-w" data-say="near">near</b>（〜の近くに）、<b class="en say say-w" data-say="in">in</b>（〜の中に）、<b class="en say say-w" data-say="next to">next to</b>（〜の隣に）、<b class="en say say-w" data-say="by">by</b>（〜のそばに）は、場所を表す言葉です。品詞は前置詞です。</p>
+  <table>
+    <tr><th>言い方</th><th>意味</th><th>例</th></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="near my house">near my house</span></td><td>私の家の近くに</td>
+        <td class="en-cell"><span class="say say-s" data-say="There is a park near my house.">There is a park near my house.</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="in this town">in this town</span></td><td>この町に</td>
+        <td class="en-cell"><span class="say say-s" data-say="There is a stadium in this town.">There is a stadium in this town.</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="next to the gate">next to the gate</span></td><td>門の隣に</td>
+        <td class="en-cell"><span class="say say-s" data-say="There are three quokkas next to the gate.">There are three quokkas next to the gate.</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="by the pond">by the pond</span></td><td>池のそばに</td>
+        <td class="en-cell"><span class="say say-s" data-say="There is a lion by the pond.">There is a lion by the pond.</span></td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="over there">over there</span></td><td>あそこに</td>
+        <td class="en-cell"><span class="say say-s" data-say="There is a steak restaurant over there.">There is a steak restaurant over there.</span></td></tr>
+  </table>
+</section>
+
+<!-- ===== 4 Are there any・some/any ===== -->
+<section id="are-there">
+  <h2><span class="en">Are there any 〜?</span>（〜がありますか）</h2>
+  <p>「ありますか」と聞くときは、<b class="en say say-w" data-say="are">are</b> を文の最初に持ってきます。be動詞の質問と同じ作り方です。</p>
+  <div class="arrow-diagram">
+    <div class="arrow-row">
+      <div class="box adv say say-w" data-say="There">There</div>
+      <div class="box help say say-w" data-say="are">are</div>
+      <div class="box noun say say-w" data-say="any convenience stores">any convenience stores</div>
+    </div>
+    <div class="arrow-mid" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 Z" fill="#9e3d5e"></path>
+          </marker>
+        </defs>
+        <path d="M37,2 C37,58 20,52 15,90" fill="none" stroke="#9e3d5e" stroke-width="2.5" vector-effect="non-scaling-stroke" marker-end="url(#ah)"></path>
+        <circle cx="37" cy="3" r="1.1" fill="#9e3d5e"></circle>
+      </svg>
+      <span class="lbl"><span class="en">are</span> が前へ出る</span>
+    </div>
+    <div class="arrow-row">
+      <div class="box help say say-w" data-say="Are">Are</div>
+      <div class="box adv say say-w" data-say="there">there</div>
+      <div class="box noun say say-w" data-say="any convenience stores in this town">any convenience stores in this town?</div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Are there any convenience stores in this town?">Are there any convenience stores in this town?</span><br>この町にはコンビニがありますか。</p>
+  <div class="cards">
+    <div class="card green">
+      <span class="sent say say-s" data-say="Yes, there are.">Yes, there are.</span>
+      はい、あります。
+    </div>
+    <div class="card pink">
+      <span class="sent say say-s" data-say="No, there aren't.">No, there aren’t.</span>
+      いいえ、ありません。
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="There are not any convenience stores in this town.">There are not any convenience stores in this town.</span><br>この町にはコンビニがありません。</p>
+  <p><b class="en say say-w" data-say="aren't">aren’t</b> は <b class="en say say-s" data-say="are not">are not</b> の短い形です。</p>
+
+  <h2 style="margin-top:44px"><span class="en">some</span> と <span class="en">any</span> の使い分け</h2>
+  <p><b class="en say say-w" data-say="some">some</b> は「いくつか」という意味の言葉です。<b class="en say say-w" data-say="any">any</b> も「いくつか」という意味ですが、使う文が違います。</p>
+  <div class="pron-wrap">
+    <div class="frame blue"><table>
+      <tr><th class="en">some</th><th>意味</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="some">some</span><span class="pron">/sʌm/（サム）</span></td><td>いくつか</td></tr>
+      <tr><td colspan="2">ふつうの文で使います</td></tr>
+    </table></div>
+    <div class="frame green"><table>
+      <tr><th class="en">any</th><th>意味</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="any">any</span><span class="pron">/ˈeni/（エニ）</span></td><td>いくつか</td></tr>
+      <tr><td colspan="2">質問・否定の文で使います</td></tr>
+    </table></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="There are some convenience stores in this town.">There are some convenience stores in this town.</span> この町にはコンビニがいくつかあります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I have some pictures of quokkas.">I have some pictures of quokkas.</span> 私はクオッカの写真を何枚か持っています。</p>
+</section>
+
+<!-- ===== 5 How・by・on foot ===== -->
+<section id="how">
+  <h2><span class="en">How do you go/come 〜?</span>（どうやって）</h2>
+  <p><b class="en say say-w" data-say="how">how</b> は「どうやって」という意味の言葉です。品詞は疑問詞です。行き方を聞くときに、文の最初に置きます。</p>
+  <div class="diagram">
+    <div class="box qw say say-w" data-say="How">How<span class="sub">どうやって</span></div>
+    <div class="box help say say-w" data-say="do">do<span class="sub">質問の合図</span></div>
+    <div class="box subj say say-w" data-say="you">you<span class="sub">あなたは</span></div>
+    <div class="box verb say say-w" data-say="come">come<span class="sub">来ますか</span></div>
+    <div class="box prep say say-w" data-say="to school">to school?<span class="sub">学校へ</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="How do you come to school?">How do you come to school?</span> あなたはどうやって学校へ来ますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="How do you go to Fukuoka?">How do you go to Fukuoka?</span> あなたはどうやって福岡へ行きますか。</p>
+
+  <h3><span class="en">by 〜</span>（〜で）</h3>
+  <p>乗り物の前に <b class="en say say-w" data-say="by">by</b> を置くと、「〜で」という意味になります。<b class="en say say-w" data-say="by">by</b> の後ろの乗り物には、<b class="en say say-w" data-say="a">a</b> や <b class="en say say-w" data-say="the">the</b> は付けません。乗り物の名前だけを言えば、行き方が伝わるからです。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">私は</span></div>
+    <div class="box verb say say-w" data-say="come">come<span class="sub">来ます</span></div>
+    <div class="box prep say say-w" data-say="to school">to school<span class="sub">学校へ</span></div>
+    <div class="chunk">
+      <div class="box prep say say-w" data-say="by">by<span class="sub">〜で</span></div>
+      <div class="box noun say say-w" data-say="bike">bike.<span class="sub">自転車</span></div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I come to school by bike.">I come to school by bike.</span> 私は自転車で学校へ来ます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I come to school by bus.">I come to school by bus.</span> 私はバスで学校へ来ます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I go to Fukuoka by train.">I go to Fukuoka by train.</span> 私は電車で福岡へ行きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I go to Fukuoka by plane.">I go to Fukuoka by plane.</span> 私は飛行機で福岡へ行きます。</p>
+  <p>短く答えるときは、<b class="en say say-s" data-say="By bus.">By bus.</b>（バスでです。）、<b class="en say say-s" data-say="By plane.">By plane.</b>（飛行機でです。）だけでも大丈夫です。</p>
+  <div class="note cream">
+    <p><b>注意</b>　歩いて行くときは <b class="en say say-w" data-say="by">by</b> は使いません。<b class="en say say-w" data-say="on foot">on foot</b>（歩いて）と言います。</p>
+    <p class="sent-line"><span class="say say-s" data-say="I come to school on foot.">I come to school on foot.</span> 私は歩いて学校へ来ます。</p>
+  </div>
+</section>
+
+<!-- ===== 6 How can・a lot of・something sweet・usually ===== -->
+<section id="how-can">
+  <h2><span class="en">How can we go there?</span></h2>
+  <p><b class="en say say-w" data-say="can">can</b> は「〜できる」という意味の言葉です。<b class="en say say-w" data-say="how">how</b> と組み合わせると、「どうやって行くことができますか」と聞けます。</p>
+  <div class="diagram">
+    <div class="box qw say say-w" data-say="How">How<span class="sub">どうやって</span></div>
+    <div class="box help say say-w" data-say="can">can<span class="sub">できますか</span></div>
+    <div class="box subj say say-w" data-say="we">we<span class="sub">私たちは</span></div>
+    <div class="box verb say say-w" data-say="go">go<span class="sub">行く</span></div>
+    <div class="box adv say say-w" data-say="there">there?<span class="sub">そこへ</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="How can we go there?">How can we go there?</span> どうやってそこへ行くことができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="By bus.">By bus.</span> バスでです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="How can I go there?">How can I go there?</span> どうやってそこへ行くことができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="By helicopter or seaplane.">By helicopter or seaplane.</span> ヘリコプターか水上機でです。</p>
+
+  <h2 style="margin-top:44px"><span class="en">a lot of 〜</span>（たくさんの）</h2>
+  <p><b class="en say say-w" data-say="a lot of">a lot of</b> は「たくさんの」という意味です。ひとかたまりで、ものの名前の前に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There are a lot of unique animals in Australia.">There are a lot of unique animals in Australia.</span><br>オーストラリアには独特な動物がたくさんいます。</p>
+
+  <h2 style="margin-top:44px"><span class="en">something sweet</span>（甘いもの）</h2>
+  <p><b class="en say say-w" data-say="something">something</b> は「何かもの」という意味です。様子を表す言葉（形容詞）は、<b class="en say say-w" data-say="something">something</b> の後ろに置きます。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">私は</span></div>
+    <div class="box verb say say-w" data-say="want">want<span class="sub">ほしいです</span></div>
+    <div class="chunk">
+      <div class="box noun say say-w" data-say="something">something<span class="sub">何かもの</span></div>
+      <div class="box adj say say-w" data-say="sweet">sweet.<span class="sub">甘い</span></div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="But I want something sweet.">But I want something sweet.</span> でも、甘いものがほしいです。</p>
+
+  <h2 style="margin-top:44px"><span class="en">usually</span> の置き場所</h2>
+  <p><b class="en say say-w" data-say="usually">usually</b> は「ふだん」という意味の言葉です。品詞は副詞です。動きの言葉の前に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I usually go to those parks.">I usually go to those parks.</span> 私はふだんそれらの公園へ行きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Do you usually go to the library?">Do you usually go to the library?</span> あなたはふだん図書館へ行きますか。</p>
+</section>
+
+<!-- ===== 7 famous for・look like・be like ===== -->
+<section id="famous">
+  <h2><span class="en">famous for 〜</span>（〜で有名）</h2>
+  <p><b class="en say say-w" data-say="famous">famous</b> は「有名な」という意味の言葉です。品詞は形容詞です。何で有名かは、後ろに <b class="en say say-w" data-say="for">for</b> とものを置いて言います。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="Australia">Australia<span class="sub">オーストラリアは</span></div>
+    <div class="box help say say-w" data-say="is">is<span class="sub">〜です</span></div>
+    <div class="chunk">
+      <div class="box adj say say-w" data-say="famous">famous<span class="sub">有名</span></div>
+      <div class="box prep say say-w" data-say="for its rich nature">for its rich nature<span class="sub">豊かな自然で</span></div>
+    </div>
+    <div class="box adv say say-w" data-say="too">too.<span class="sub">〜も</span></div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="Australia is famous for its rich nature too.">Australia is famous for its rich nature too.</span><br>オーストラリアは豊かな自然でも有名です。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There is a famous place in Sydney.">There is a famous place in Sydney.</span> シドニーには有名な場所があります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="It is a famous rock.">It is a famous rock.</span> それは有名な岩です。</p>
+
+  <h2 style="margin-top:44px"><span class="en">look like 〜</span>（〜のように見える）</h2>
+  <p><b class="en say say-w" data-say="look like">look like</b> は「〜のように見える」という意味です。見た目が似ているときに使います。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Wow, that looks like a heart.">Wow, that looks like a heart.</span> わあ、それはハートのように見えます。</p>
+  <p><b class="en say say-w" data-say="looks">looks</b> の <span class="en">s</span> は、主語が <b class="en say say-w" data-say="that">that</b>（1つ）だから付いています。</p>
+
+  <h2 style="margin-top:44px"><span class="en">be like 〜</span>（〜のようなもの）</h2>
+  <p><b class="en say say-w" data-say="be like">be like</b> は「〜のようなもの」という意味です。どんなものかを説明するときに使います。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="They">They<span class="sub">それらは</span></div>
+    <div class="box help say say-w" data-say="are">are<span class="sub">〜です</span></div>
+    <div class="chunk">
+      <div class="box prep say say-w" data-say="like">like<span class="sub">〜のような</span></div>
+      <div class="box noun say say-w" data-say="small kangaroos">small kangaroos.<span class="sub">小さいカンガルー</span></div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="They are like small kangaroos.">They are like small kangaroos.</span> それらは小さいカンガルーのようなものです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Are quokkas like small kangaroos?">Are quokkas like small kangaroos?</span> クオッカは小さいカンガルーのようなものですか。</p>
+  <div class="note green">
+    <p><b class="en say say-w" data-say="look like">look like</b> は見た目、<b class="en say say-w" data-say="be like">be like</b> はどんなものか、という違いがあります。</p>
+  </div>
+</section>
+
+<!-- ===== 8 show you around・someday・便利な言い方 ===== -->
+<section id="show">
+  <h2><span class="en">show you around</span>（案内する）</h2>
+  <p><b class="en say say-w" data-say="show">show</b> は「〜を見せる・案内する」という意味の言葉です。<b class="en say say-w" data-say="around">around</b> は「あちこちを」という意味です。一緒に使うと「案内する」という意味になります。</p>
+  <div class="diagram">
+    <div class="box subj say say-w" data-say="I">I<span class="sub">私は</span></div>
+    <div class="box help say say-w" data-say="can">can<span class="sub">できます</span></div>
+    <div class="chunk">
+      <div class="box verb say say-w" data-say="show">show<span class="sub">案内する</span></div>
+      <div class="box subj say say-w" data-say="you">you<span class="sub">あなたを</span></div>
+      <div class="box adv say say-w" data-say="around">around.<span class="sub">あちこちを</span></div>
+    </div>
+  </div>
+  <p class="sent-line"><span class="say say-s" data-say="I can show you around.">I can show you around.</span> 私はあなたを案内することができます。</p>
+
+  <h2 style="margin-top:44px"><span class="en">someday</span>（いつか）</h2>
+  <p><b class="en say say-w" data-say="someday">someday</b> は「いつか」という意味の言葉です。品詞は副詞です。文の最後に置きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Mao, let's go to Australia someday.">Mao, let’s go to Australia someday.</span><br>真央、いつかオーストラリアへ行きましょう。</p>
+
+  <h2 style="margin-top:44px">便利な言い方</h2>
+  <table>
+    <tr><th>言い方</th><th>意味と例</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I'm hungry.">I’m hungry.</span></td><td>おなかがすきました。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="I'm full.">I’m full.</span></td><td>おなかがいっぱいです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Sure.">Sure.</span> / <span class="say say-s" data-say="Exactly.">Exactly.</span></td><td>もちろん。／そのとおりです。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Can you tell me about">Can you tell me about 〜?</span></td>
+        <td>〜について教えてくれますか。<br><span class="en say say-s" data-say="Can you tell me about Australia?">Can you tell me about Australia?</span></td></tr>
+  </table>
+
+  <h3>会話の流れで見てみよう</h3>
+  <p class="sent-line"><span class="say say-s" data-say="Dad, I'm hungry.">Dad, I’m hungry.</span> お父さん、おなかがすきました。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Me too.">Me too.</span> <span class="say say-s" data-say="Oh, there is a steak restaurant over there.">Oh, there is a steak restaurant over there.</span><br>私もです。ああ、あそこにステーキレストランがあります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Let's go!">Let’s go!</span> 行きましょう！</p>
+  <p class="sent-line"><span class="say say-s" data-say="I'm full.">I’m full.</span> <span class="say say-s" data-say="But I want something sweet.">But I want something sweet.</span><br>おなかがいっぱいです。でも、甘いものがほしいです。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I know a new cake shop.">I know a new cake shop.</span> 私は新しいケーキ屋を知っています。</p>
+  <p class="sent-line"><span class="say say-s" data-say="How can we go there?">How can we go there?</span> どうやってそこへ行くことができますか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="By bus.">By bus.</span> バスでです。</p>
+</section>
+
+<!-- ===== 9 道案内 ===== -->
+<section id="directions">
+  <h2>道案内</h2>
+  <p>場所を聞くときは、まず <b class="en say say-w" data-say="Excuse me, but">Excuse me, but</b>（すみません）と言ってから聞きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Excuse me, but where is 3-B?">Excuse me, but where is 3-B?</span> すみません、3年B組はどこですか。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You're at the entrance now.">You’re at the entrance now.</span> あなたは今、玄関にいます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="3-B is on the third floor.">3-B is on the third floor.</span> 3年B組は3階にあります。</p>
+
+  <h3>1階・2階・3階の言い方</h3>
+  <p><b class="en say say-w" data-say="first">first</b>（1番目）、<b class="en say say-w" data-say="second">second</b>（2番目）、<b class="en say say-w" data-say="third">third</b>（3番目）は、順番を表す言葉です。階を言うときは、<b class="en say say-w" data-say="on the floor">on the 〜 floor</b> と言います。</p>
+  <div class="pron-wrap">
+    <div class="frame blue"><table>
+      <tr><th>順番の言葉</th><th>意味</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="first">first</span><span class="pron">/fɜːrst/（ファースト）</span></td><td>1番目</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="second">second</span><span class="pron">/ˈsekənd/（セカンド）</span></td><td>2番目</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="third">third</span><span class="pron">/θɜːrd/（サード）</span></td><td>3番目</td></tr>
+    </table></div>
+    <div class="frame green"><table>
+      <tr><th>階の言い方</th><th>意味</th></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="on the first floor">on the first floor</span></td><td>1階に</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="on the second floor">on the second floor</span></td><td>2階に</td></tr>
+      <tr><td class="en-cell"><span class="say say-w" data-say="on the third floor">on the third floor</span></td><td>3階に</td></tr>
+    </table></div>
+  </div>
+
+  <h3>行き方を教える</h3>
+  <table>
+    <tr><th>言い方</th><th>意味</th></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Go up the stairs to the third floor.">Go up the stairs to the third floor.</span></td><td>階段を3階まで上がってください。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="Go down the stairs to the first floor.">Go down the stairs to the first floor.</span></td><td>階段を1階まで降りてください。</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="turn left">turn left</span> / <span class="say say-w" data-say="turn right">turn right</span></td><td>左に曲がる／右に曲がる</td></tr>
+    <tr><td class="en-cell"><span class="say say-w" data-say="on your right">on your right</span> / <span class="say say-w" data-say="on your left">on your left</span></td><td>あなたの右手に／左手に</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="You can see it on your right.">You can see it on your right.</span></td><td>それは右手に見えます。</td></tr>
+    <tr><td class="en-cell"><span class="say say-s" data-say="You're welcome.">You’re welcome.</span></td><td>どういたしまして。</td></tr>
+  </table>
+  <p class="sent-line"><span class="say say-s" data-say="Go up the stairs to the third floor, and turn left.">Go up the stairs to the third floor, and turn left.</span><br>階段を3階まで上がって、左に曲がってください。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You can see it on your right.">You can see it on your right.</span> それは右手に見えます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Thank you.">Thank you.</span> ありがとうございます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="You're welcome.">You’re welcome.</span> どういたしまして。</p>
+  <p>お礼を言われたら、<b class="en say say-s" data-say="You're welcome.">You’re welcome.</b> と答えます。</p>
+</section>
+
+<!-- ===== 10 新しい言葉 ===== -->
+<section id="words">
+  <h2>新しい言葉の一覧</h2>
+  <h3>場所</h3>
+  <div class="words">
+    <div class="word"><span class="w say say-w" data-say="zoo">zoo</span><span>動物園</span></div>
+    <div class="word"><span class="w say say-w" data-say="amusement park">amusement park</span><span>遊園地</span></div>
+    <div class="word"><span class="w say say-w" data-say="library">library</span><span>図書館</span></div>
+    <div class="word"><span class="w say say-w" data-say="museum">museum</span><span>博物館</span></div>
+    <div class="word"><span class="w say say-w" data-say="shopping mall">shopping mall</span><span>ショッピングモール</span></div>
+    <div class="word"><span class="w say say-w" data-say="college">college</span><span>大学</span></div>
+    <div class="word"><span class="w say say-w" data-say="stadium">stadium</span><span>スタジアム</span></div>
+    <div class="word"><span class="w say say-w" data-say="convenience store">convenience store</span><span>コンビニ</span></div>
+    <div class="word"><span class="w say say-w" data-say="entrance">entrance</span><span>玄関・入口</span></div>
+    <div class="word"><span class="w say say-w" data-say="stairs">stairs</span><span>階段</span></div>
+    <div class="word"><span class="w say say-w" data-say="gate">gate</span><span>門</span></div>
+    <div class="word"><span class="w say say-w" data-say="pond">pond</span><span>池</span></div>
+    <div class="word"><span class="w say say-w" data-say="town">town</span><span>町</span></div>
+  </div>
+  <h3>乗り物</h3>
+  <div class="words">
+    <div class="word"><span class="w say say-w" data-say="bus">bus</span><span>バス</span></div>
+    <div class="word"><span class="w say say-w" data-say="train">train</span><span>電車</span></div>
+    <div class="word"><span class="w say say-w" data-say="plane">plane</span><span>飛行機</span></div>
+    <div class="word"><span class="w say say-w" data-say="bike">bike</span><span>自転車</span></div>
+    <div class="word"><span class="w say say-w" data-say="helicopter">helicopter</span><span>ヘリコプター</span></div>
+    <div class="word"><span class="w say say-w" data-say="seaplane">seaplane</span><span>水上機</span></div>
+  </div>
+  <h3>その他</h3>
+  <div class="words">
+    <div class="word"><span class="w say say-w" data-say="rock">rock</span><span>岩</span></div>
+    <div class="word"><span class="w say say-w" data-say="nature">nature</span><span>自然</span></div>
+    <div class="word"><span class="w say say-w" data-say="scenery">scenery</span><span>景色</span></div>
+    <div class="word"><span class="w say say-w" data-say="island">island</span><span>島</span></div>
+    <div class="word"><span class="w say say-w" data-say="coral reef">coral reef</span><span>サンゴ礁</span></div>
+    <div class="word"><span class="w say say-w" data-say="feed">feed</span><span>えさ／〜にえさをやる</span></div>
+    <div class="word"><span class="w say say-w" data-say="cost">cost</span><span>費用・〜代</span></div>
+    <div class="word"><span class="w say say-w" data-say="popular">popular</span><span>人気がある</span></div>
+    <div class="word"><span class="w say say-w" data-say="hungry">hungry</span><span>おなかがすいた</span></div>
+    <div class="word"><span class="w say say-w" data-say="full">full</span><span>おなかがいっぱい</span></div>
+    <div class="word"><span class="w say say-w" data-say="sweet">sweet</span><span>甘い</span></div>
+    <div class="word"><span class="w say say-w" data-say="unique">unique</span><span>独特な</span></div>
+    <div class="word"><span class="w say say-w" data-say="gorgeous">gorgeous</span><span>すばらしい</span></div>
+    <div class="word"><span class="w say say-w" data-say="exactly">exactly</span><span>そのとおりに</span></div>
+    <div class="word"><span class="w say say-w" data-say="sure">sure</span><span>もちろん</span></div>
+  </div>
+  <div class="note cream">
+    <p><b>注意</b>　<b class="en say say-w" data-say="museum">museum</b> /mjuˈziəm/（ミュージアム）、<b class="en say say-w" data-say="scenery">scenery</b> /ˈsinəri/（シーナリ）、<b class="en say say-w" data-say="island">island</b> /ˈaɪlənd/（アイランド）、<b class="en say say-w" data-say="gorgeous">gorgeous</b> /ˈɡɔrdʒəs/（ゴージャス）、<b class="en say say-w" data-say="unique">unique</b> /juˈnik/（ユニーク）：文字の見た目と読み方が少し違います。</p>
+  </div>
+</section>
+
+<!-- ===== 11 練習 ===== -->
+<section id="practice">
+  <h2>練習</h2>
+  <p>空欄に入る言葉を書いてみましょう。答えは下の「答えを見る」を押すと開きます。</p>
+  <p class="q"><span class="num">1</span><span><b class="en">There</b> <span class="blank"></span> <b class="en">a zoo near my house.</b> 私の家の近くに動物園があります。</span></p>
+  <p class="q"><span class="num">2</span><span><b class="en">There</b> <span class="blank"></span> <b class="en">three parks in this town.</b> この町には公園が3つあります。</span></p>
+  <p class="q"><span class="num">3</span><span><span class="blank"></span> <b class="en">there any convenience stores in this town?</b> この町にはコンビニがありますか。</span></p>
+  <p class="q"><span class="num">4</span><span><b class="en">No, there</b> <span class="blank"></span><b class="en">.</b> いいえ、ありません。</span></p>
+  <p class="q"><span class="num">5</span><span><b class="en">There are</b> <span class="blank"></span> <b class="en">convenience stores in this town.</b> この町にはコンビニがいくつかあります。</span></p>
+  <p class="q"><span class="num">6</span><span><span class="blank"></span> <b class="en">do you come to school?</b> あなたはどうやって学校へ来ますか。</span></p>
+  <p class="q"><span class="num">7</span><span><b class="en">I come to school</b> <span class="blank"></span> <b class="en">bike.</b> 私は自転車で学校へ来ます。</span></p>
+  <p class="q"><span class="num">8</span><span><b class="en">I come to school on</b> <span class="blank"></span><b class="en">.</b> 私は歩いて学校へ来ます。</span></p>
+  <p class="q"><span class="num">9</span><span><b class="en">Australia is famous</b> <span class="blank"></span> <b class="en">its rich nature.</b> オーストラリアは豊かな自然で有名です。</span></p>
+  <p class="q"><span class="num">10</span><span><b class="en">Go up the stairs to the</b> <span class="blank"></span> <b class="en">floor, and turn left.</b> 階段を3階まで上がって、左に曲がってください。</span></p>
+
+  <details class="answer">
+    <summary>答えを見る</summary>
+    <div class="ans">
+      <b>答え</b>　
+      1 <b class="en say say-w" data-say="is">is</b>　
+      2 <b class="en say say-w" data-say="are">are</b>　
+      3 <b class="en say say-w" data-say="Are">Are</b>　
+      4 <b class="en say say-w" data-say="aren't">aren’t</b>　
+      5 <b class="en say say-w" data-say="some">some</b>　
+      6 <b class="en say say-w" data-say="How">How</b>　
+      7 <b class="en say say-w" data-say="by">by</b>　
+      8 <b class="en say say-w" data-say="foot">foot</b>　
+      9 <b class="en say say-w" data-say="for">for</b>　
+      10 <b class="en say say-w" data-say="third">third</b>
+    </div>
+  </details>
+  <p>間違えたところは、そのページに戻って図をもう一度見てみましょう。特に、後ろのものの数を見ると、<span class="en">is</span> か <span class="en">are</span> かが分かります。</p>
+</section>
+
+<!-- ===== 12 自分の町・チェック ===== -->
+<section id="mytown">
+  <h2>自分の町について話そう</h2>
+  <p>型に言葉を入れて、自分の町にあるものを話してみましょう。行き方まで言うと、相手に伝わりやすくなります。</p>
+  <div class="template">
+    <div><span class="say say-s" data-say="There is a">There is a</span> <span class="blank"></span> <span class="en">in my town.</span></div>
+    <div><span class="say say-s" data-say="There are">There are</span> <span class="blank"></span> <span class="en">in my town.</span></div>
+    <div><span class="say say-s" data-say="I usually go there by">I usually go there by</span> <span class="blank"></span><span class="en">.</span></div>
+    <div><span class="say say-s" data-say="It is famous for">It is famous for</span> <span class="blank"></span><span class="en">.</span></div>
+    <div><span class="say say-s" data-say="Please come someday.">Please come someday.</span> <span class="say say-s" data-say="I can show you around.">I can show you around.</span></div>
+  </div>
+
+  <h3>見本</h3>
+  <p class="sent-line"><span class="say say-s" data-say="There is a library near my house.">There is a library near my house.</span> 私の家の近くに図書館があります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There are three parks in this town.">There are three parks in this town.</span> この町には公園が3つあります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="I usually go to those parks by bike.">I usually go to those parks by bike.</span><br>私はふだん自転車でそれらの公園へ行きます。</p>
+  <p class="sent-line"><span class="say say-s" data-say="There are some convenience stores in this town.">There are some convenience stores in this town.</span><br>この町にはコンビニがいくつかあります。</p>
+  <p class="sent-line"><span class="say say-s" data-say="Please come someday.">Please come someday.</span> <span class="say say-s" data-say="I can show you around.">I can show you around.</span><br>いつか来てください。私が案内することができます。</p>
+
+  <h2 style="margin-top:44px">チェックリスト</h2>
+  <ul class="check">
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="There is">There is 〜.</b> と <b class="en say say-s" data-say="There are">There are 〜.</b> を、ものの数で使い分けられる。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="near my house">near my house</b> / <b class="en say say-w" data-say="in this town">in this town</b> など、場所を言える。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="Are there any">Are there any 〜?</b> と聞いて、答えられる。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="some">some</b> と <b class="en say say-w" data-say="any">any</b> を使い分けられる。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-s" data-say="How do you go">How do you go/come 〜?</b> と聞ける。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="by bus">by bus</b> / <b class="en say say-w" data-say="by train">by train</b> / <b class="en say say-w" data-say="on foot">on foot</b> と言える。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="a lot of">a lot of 〜</b> / <b class="en say say-w" data-say="something sweet">something sweet</b> / <b class="en say say-w" data-say="usually">usually</b> の意味が分かる。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="famous for">famous for 〜</b> / <b class="en say say-w" data-say="look like">look like 〜</b> / <b class="en say say-w" data-say="be like">be like 〜</b> と言える。</span></li>
+    <li><span class="sq"></span><span><b class="en say say-w" data-say="show you around">show you around</b> / <b class="en say say-w" data-say="someday">someday</b> の意味が分かる。</span></li>
+    <li><span class="sq"></span><span>道案内で、階と曲がる方向を言える。</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Program 7 説明書（教科書 p.82〜92）</span>
+  <span>ver1</span>
+</footer>
+
+</main>
+<script>
+(function () {
+  var AUDIO_BASE = 'https://sophie-mm.github.io/my-voice-english-trial/audio/';
+  var AUDIO = {
+  "There is a library near my house.": "a1290-there-is-a-library-near-my-house.mp3",
+  "How do you come to school?": "a1304-how-do-you-come-to-school.mp3",
+  "There is a zoo near my house.": "a1285-there-is-a-zoo-near-my-house.mp3",
+  "How do you go to Fukuoka?": "a1279-how-do-you-go-to-fukuoka.mp3",
+  "I go to Fukuoka by plane.": "a1283-i-go-to-fukuoka-by-plane.mp3",
+  "there": "a1097-there.mp3",
+  "is": "a532-is.mp3",
+  "There": "a1097-there.mp3",
+  "There is an amusement park near my house.": "a1288-there-is-an-amusement-park-near-my-house.mp3",
+  "There is a lion by the pond.": "a1398-there-is-a-lion-by-the-pond.mp3",
+  "a": "a032-a.mp3",
+  "are": "a015-are.mp3",
+  "There are three parks in this town.": "a1406-there-are-three-parks-in-this-town.mp3",
+  "There are three quokkas next to the gate.": "a1382-there-are-three-quokkas-next-to-the-gate.mp3",
+  "There are two turtles near the elephant.": "a1386-there-are-two-turtles-near-the-elephant.mp3",
+  "near": "a1271-near.mp3",
+  "in": "a095-in.mp3",
+  "by": "a1267-by.mp3",
+  "There is a park near my house.": "a1286-there-is-a-park-near-my-house.mp3",
+  "There is a stadium in this town.": "a1405-there-is-a-stadium-in-this-town.mp3",
+  "Are": "a015-are.mp3",
+  "Are there any convenience stores in this town?": "a1411-are-there-any-convenience-stores-in-this-town.mp3",
+  "Yes, there are.": "a1412-yes-there-are.mp3",
+  "No, there aren't.": "a1414-no-there-arent.mp3",
+  "There are not any convenience stores in this town.": "a1410-there-are-not-any-convenience-stores-in-this-town.mp3",
+  "aren't": "a1413-arent.mp3",
+  "some": "a370-some.mp3",
+  "any": "a310-any.mp3",
+  "There are some convenience stores in this town.": "a1409-there-are-some-convenience-stores-in-this-town.mp3",
+  "I have some pictures of quokkas.": "a1339-i-have-some-pictures-of-quokkas.mp3",
+  "how": "a314-how.mp3",
+  "How": "a314-how.mp3",
+  "do": "a210-do.mp3",
+  "you": "a014-you.mp3",
+  "come": "a1299-come.mp3",
+  "the": "a083-the.mp3",
+  "I": "a010-i.mp3",
+  "bike": "a1024-bike.mp3",
+  "I come to school by bike.": "a1302-i-come-to-school-by-bike.mp3",
+  "I come to school by bus.": "a1303-i-come-to-school-by-bus.mp3",
+  "I go to Fukuoka by train.": "a1307-i-go-to-fukuoka-by-train.mp3",
+  "By bus.": "a1269-by-bus.mp3",
+  "By plane.": "a1281-by-plane.mp3",
+  "I come to school on foot.": "a1301-i-come-to-school-on-foot.mp3",
+  "can": "a415-can.mp3",
+  "we": "a625-we.mp3",
+  "go": "a124-go.mp3",
+  "How can we go there?": "a1266-how-can-we-go-there.mp3",
+  "How can I go there?": "a1353-how-can-i-go-there.mp3",
+  "By helicopter or seaplane.": "a1356-by-helicopter-or-seaplane.mp3",
+  "There are a lot of unique animals in Australia.": "a1374-there-are-a-lot-of-unique-animals-in-australia.mp3",
+  "something": "a1261-something.mp3",
+  "want": "a123-want.mp3",
+  "sweet": "a790-sweet.mp3",
+  "But I want something sweet.": "a1262-but-i-want-something-sweet.mp3",
+  "usually": "a1274-usually.mp3",
+  "I usually go to those parks.": "a1277-i-usually-go-to-those-parks.mp3",
+  "Do you usually go to the library?": "a1298-do-you-usually-go-to-the-library.mp3",
+  "famous": "a676-famous.mp3",
+  "for": "a296-for.mp3",
+  "Australia": "a018-australia.mp3",
+  "too": "a093-too.mp3",
+  "Australia is famous for its rich nature too.": "a1345-australia-is-famous-for-its-rich-nature-too.mp3",
+  "There is a famous place in Sydney.": "a1325-there-is-a-famous-place-in-sydney.mp3",
+  "It is a famous rock.": "a1312-it-is-a-famous-rock.mp3",
+  "Wow, that looks like a heart.": "a1352-wow-that-looks-like-a-heart.mp3",
+  "looks": "a1350-looks.mp3",
+  "that": "a659-that.mp3",
+  "They": "a593-they.mp3",
+  "like": "a110-like.mp3",
+  "They are like small kangaroos.": "a1338-they-are-like-small-kangaroos.mp3",
+  "Are quokkas like small kangaroos?": "a1342-are-quokkas-like-small-kangaroos.mp3",
+  "show": "a495-show.mp3",
+  "around": "a1369-around.mp3",
+  "I can show you around.": "a1370-i-can-show-you-around.mp3",
+  "someday": "a1367-someday.mp3",
+  "Mao, let's go to Australia someday.": "a1368-mao-lets-go-to-australia-someday.mp3",
+  "I'm hungry.": "a1424-im-hungry.mp3",
+  "I'm full.": "a1260-im-full.mp3",
+  "Sure.": "a298-sure.mp3",
+  "Exactly.": "a1328-exactly.mp3",
+  "Can you tell me about Australia?": "a1323-can-you-tell-me-about-australia.mp3",
+  "Dad, I'm hungry.": "a1253-dad-im-hungry.mp3",
+  "Me too.": "a099-me-too.mp3",
+  "Oh, there is a steak restaurant over there.": "a1257-oh-there-is-a-steak-restaurant-over-there.mp3",
+  "Let's go!": "a1258-lets-go.mp3",
+  "I know a new cake shop.": "a1265-i-know-a-new-cake-shop.mp3",
+  "Excuse me, but where is 3-B?": "a1429-excuse-me-but-where-is-3-b.mp3",
+  "You're at the entrance now.": "a1431-youre-at-the-entrance-now.mp3",
+  "3-B is on the third floor.": "a1434-3-b-is-on-the-third-floor.mp3",
+  "first": "a1451-first.mp3",
+  "second": "a1446-second.mp3",
+  "third": "a1432-third.mp3",
+  "You can see it on your right.": "a1440-you-can-see-it-on-your-right.mp3",
+  "You're welcome.": "a1442-youre-welcome.mp3",
+  "Go up the stairs to the third floor, and turn left.": "a1438-go-up-the-stairs-to-the-third-floor-and-turn-left.mp3",
+  "Thank you.": "a587-thank-you.mp3",
+  "zoo": "a1284-zoo.mp3",
+  "library": "a1289-library.mp3",
+  "museum": "a1291-museum.mp3",
+  "college": "a1296-college.mp3",
+  "stadium": "a1403-stadium.mp3",
+  "entrance": "a1430-entrance.mp3",
+  "stairs": "a1435-stairs.mp3",
+  "gate": "a1381-gate.mp3",
+  "pond": "a1397-pond.mp3",
+  "town": "a1404-town.mp3",
+  "bus": "a1268-bus.mp3",
+  "train": "a1306-train.mp3",
+  "plane": "a1280-plane.mp3",
+  "helicopter": "a1354-helicopter.mp3",
+  "seaplane": "a1355-seaplane.mp3",
+  "rock": "a1311-rock.mp3",
+  "nature": "a1344-nature.mp3",
+  "scenery": "a1357-scenery.mp3",
+  "island": "a1361-island.mp3",
+  "feed": "a1388-feed.mp3",
+  "cost": "a1387-cost.mp3",
+  "popular": "a1383-popular.mp3",
+  "hungry": "a1252-hungry.mp3",
+  "full": "a1259-full.mp3",
+  "unique": "a1330-unique.mp3",
+  "gorgeous": "a1358-gorgeous.mp3",
+  "exactly": "a1328-exactly.mp3",
+  "sure": "a298-sure.mp3",
+  "foot": "a1300-foot.mp3",
+  "by bus": "a1269-by-bus.mp3"
+};
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices();
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase().indexOf('en-us') === 0) { voice = vs[i]; return; }
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('en') === 0) { voice = vs[j]; return; }
+    }
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  var current = null;
+  var player = null;
+  function clearPlaying(el) { el.classList.remove('playing'); if (current === el) current = null; }
+  function speak(el, text) {
+    if (!window.speechSynthesis) { clearPlaying(el); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.85;
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = function () { clearPlaying(el); };
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+    var text = el.getAttribute('data-say');
+    if (!text) return;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (player) { player.pause(); player = null; }
+    if (current) current.classList.remove('playing');
+    current = el;
+    el.classList.add('playing');
+    var file = AUDIO[text];
+    if (file) {
+      player = new Audio(AUDIO_BASE + file);
+      player.onended = function () { clearPlaying(el); };
+      player.onerror = function () { speak(el, text); };
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { speak(el, text); });
+    } else {
+      speak(el, text);
+    }
+  });
+})();
+</script>
+</body>
+</html>
