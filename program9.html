@@ -734,7 +734,53 @@
   "d": "a1603-d.mp3",
   "i": "a010-i.mp3",
   "o": "a1631-o.mp3",
-  "y": "a1659-y.mp3"
+  "y": "a1659-y.mp3",
+  "Did you": "audio/t255-did-you.mp3",
+  "Did you play tennis?": "audio/t256-did-you-play-tennis.mp3",
+  "How's it going?": "audio/t263-how-s-it-going.mp3",
+  "I also cooked nikujaga.": "audio/t264-i-also-cooked-nikujaga.mp3",
+  "I can play outside all day.": "audio/t265-i-can-play-outside-all-day.mp3",
+  "I didn't sleep well last night.": "audio/t266-i-didn-t-sleep-well-last-night.mp3",
+  "I didn't sleep well.": "audio/t267-i-didn-t-sleep-well.mp3",
+  "I had a good time.": "audio/t268-i-had-a-good-time.mp3",
+  "I saw a reindeer on the road.": "audio/t269-i-saw-a-reindeer-on-the-road.mp3",
+  "I watched TV last Sunday.": "audio/t270-i-watched-tv-last-sunday.mp3",
+  "I went to my grandparents' house.": "audio/t271-i-went-to-my-grandparents-house.mp3",
+  "I would": "audio/t118-i-would.mp3",
+  "I'd like to talk about": "audio/t120-i-d-like-to-talk-about.mp3",
+  "I'm so jealous.": "audio/t272-i-m-so-jealous.mp3",
+  "The sushi": "audio/t284-the-sushi.mp3",
+  "Would you like to": "audio/t133-would-you-like-to.mp3",
+  "a lot": "audio/t251-a-lot.mp3",
+  "all day": "audio/t252-all-day.mp3",
+  "at one time": "audio/t253-at-one-time.mp3",
+  "did not": "audio/t254-did-not.mp3",
+  "during the trip": "audio/t257-during-the-trip.mp3",
+  "ed": "audio/t258-ed.mp3",
+  "find out": "audio/t259-find-out.mp3",
+  "for them": "audio/t260-for-them.mp3",
+  "for you": "audio/t064-for-you.mp3",
+  "get up": "audio/t032-get-up.mp3",
+  "got up": "audio/t261-got-up.mp3",
+  "grandparents": "audio/t262-grandparents.mp3",
+  "invent": "audio/t273-invent.mp3",
+  "lake": "audio/t274-lake.mp3",
+  "last Sunday": "audio/t276-last-sunday.mp3",
+  "last night": "audio/t275-last-night.mp3",
+  "last week": "audio/t277-last-week.mp3",
+  "last weekend": "audio/t278-last-weekend.mp3",
+  "lunch yesterday": "audio/t279-lunch-yesterday.mp3",
+  "only once": "audio/t280-only-once.mp3",
+  "relax": "audio/t281-relax.mp3",
+  "sauna": "audio/t282-sauna.mp3",
+  "stay": "audio/t283-stay.mp3",
+  "three days ago": "audio/t285-three-days-ago.mp3",
+  "too much": "audio/t286-too-much.mp3",
+  "two days ago": "audio/t287-two-days-ago.mp3",
+  "until eleven": "audio/t288-until-eleven.mp3",
+  "win": "audio/t289-win.mp3",
+  "winter vacation": "audio/t290-winter-vacation.mp3",
+  "would like to": "audio/t132-would-like-to.mp3"
 };
   var BASE = "https://sophie-mm.github.io/my-voice-english-trial/audio/";
   var voice = null;
@@ -767,7 +813,7 @@
     var done = function () { el.classList.remove('playing'); if (current === el) current = null; };
     var file = AUDIO[text];
     if (file) {
-      player = new Audio(BASE + file);
+      player = new Audio(file.indexOf('/') >= 0 ? file : BASE + file);
       player.onended = player.onerror = done;
       var p = player.play();
       if (p && p.catch) p.catch(done);

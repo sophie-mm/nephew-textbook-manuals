@@ -741,7 +741,32 @@
   "years": "a027-years.mp3",
   "Are you from Osaka?": "a198-are-you-from-osaka.mp3",
   "I'm good at music.": "a153-im-good-at-music.mp3",
-  "Hi, I'm Mao.": "a086-hi-im-mao.mp3"
+  "Hi, I'm Mao.": "a086-hi-im-mao.mp3",
+  "'m": "audio/t001-m.mp3",
+  "Are you": "audio/t003-are-you.mp3",
+  "Hi, I'm": "audio/t005-hi-i-m.mp3",
+  "I am": "audio/t006-i-am.mp3",
+  "I am not Mao.": "audio/t007-i-am-not-mao.mp3",
+  "I'm a fan of": "audio/t008-i-m-a-fan-of.mp3",
+  "I'm a student.": "audio/t009-i-m-a-student.mp3",
+  "I'm from": "audio/t010-i-m-from.mp3",
+  "I'm good at": "audio/t011-i-m-good-at.mp3",
+  "I'm in": "audio/t012-i-m-in.mp3",
+  "I'm not": "audio/t013-i-m-not.mp3",
+  "I'm not Mao.": "audio/t014-i-m-not-mao.mp3",
+  "J-pop music": "audio/t015-j-pop-music.mp3",
+  "New York": "audio/t016-new-york.mp3",
+  "No, I'm not. I'm Saki.": "audio/t017-no-i-m-not-i-m-saki.mp3",
+  "Saitama City": "audio/t018-saitama-city.mp3",
+  "Yes, I am. I'm Sawawa.": "audio/t024-yes-i-am-i-m-sawawa.mp3",
+  "You are": "audio/t025-you-are.mp3",
+  "a fan": "audio/t002-a-fan.mp3",
+  "fourteen": "audio/t004-fourteen.mp3",
+  "social studies": "audio/t019-social-studies.mp3",
+  "the U.K.": "audio/t020-the-u-k.mp3",
+  "the U.S.": "audio/t021-the-u-s.mp3",
+  "video games": "audio/t022-video-games.mp3",
+  "years old": "audio/t023-years-old.mp3"
 };
   var voice = null;
   function pickVoice() {
@@ -785,7 +810,7 @@
     el.classList.add('playing');
     var file = AUDIO[text];
     if (file) {
-      player = new Audio(AUDIO_BASE + file);
+      player = new Audio(file.indexOf('/') >= 0 ? file : AUDIO_BASE + file);
       player.onended = function () { clearPlaying(el); };
       player.onerror = function () { speak(el, text); };
       var p = player.play();

@@ -829,7 +829,29 @@
   "Tonkatsu is deep-fried pork.": "a1222-tonkatsu-is-deep-fried-pork.mp3",
   "It's crispy and juicy.": "a1225-its-crispy-and-juicy.mp3",
   "Tonkatsu is wonderful.": "a1232-tonkatsu-is-wonderful.mp3",
-  "it is": "a1933-it-is.mp3"
+  "it is": "a1933-it-is.mp3",
+  "Do you know": "audio/t135-do-you-know.mp3",
+  "Elephants sometimes attack schoolchildren.": "audio/t136-elephants-sometimes-attack-schoolchildren.mp3",
+  "For example": "audio/t137-for-example.mp3",
+  "He runs and walks fifteen kilometers to school.": "audio/t138-he-runs-and-walks-fifteen-kilometers-to-school.mp3",
+  "Her dream": "audio/t139-her-dream.mp3",
+  "Her dream is to be": "audio/t140-her-dream-is-to-be.mp3",
+  "How about": "audio/t142-how-about.mp3",
+  "How many": "audio/t034-how-many.mp3",
+  "I'd like to talk about": "audio/t120-i-d-like-to-talk-about.mp3",
+  "It takes": "audio/t144-it-takes.mp3",
+  "She is always nice to me.": "audio/t148-she-is-always-nice-to-me.mp3",
+  "Tell me about": "audio/t149-tell-me-about.mp3",
+  "Why does Jackson go to school?": "audio/t153-why-does-jackson-go-to-school.mp3",
+  "his dogs": "audio/t141-his-dogs.mp3",
+  "how many": "audio/t143-how-many.mp3",
+  "manga artist": "audio/t145-manga-artist.mp3",
+  "nice to me": "audio/t146-nice-to-me.mp3",
+  "sandwich": "audio/t147-sandwich.mp3",
+  "to be": "audio/t150-to-be.mp3",
+  "to be a designer": "audio/t151-to-be-a-designer.mp3",
+  "two hours": "audio/t152-two-hours.mp3",
+  "very much": "audio/t131-very-much.mp3"
 };
   var voice = null;
   function pickVoice() {
@@ -873,7 +895,7 @@
     el.classList.add('playing');
     var file = AUDIO[text];
     if (file) {
-      player = new Audio(AUDIO_BASE + file);
+      player = new Audio(file.indexOf('/') >= 0 ? file : AUDIO_BASE + file);
       player.onended = function () { clearPlaying(el); };
       player.onerror = function () { speak(el, text); };
       var p = player.play();

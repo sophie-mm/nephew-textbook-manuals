@@ -796,7 +796,32 @@
   "whose": "a1020-whose.mp3",
   "it is": "a1933-it-is.mp3",
   "who": "a672-who.mp3",
-  "which": "a1013-which.mp3"
+  "which": "a1013-which.mp3",
+  "Does he": "audio/t113-does-he.mp3",
+  "He doesn't cook.": "audio/t116-he-doesn-t-cook.mp3",
+  "I would": "audio/t118-i-would.mp3",
+  "I'd like to": "audio/t119-i-d-like-to.mp3",
+  "I'd like to talk about": "audio/t120-i-d-like-to-talk-about.mp3",
+  "Would you like to": "audio/t133-would-you-like-to.mp3",
+  "a sister": "audio/t110-a-sister.mp3",
+  "company": "audio/t111-company.mp3",
+  "cooks": "audio/t112-cooks.mp3",
+  "does not": "audio/t114-does-not.mp3",
+  "elementary school": "audio/t115-elementary-school.mp3",
+  "home economics": "audio/t117-home-economics.mp3",
+  "junior high school": "audio/t121-junior-high-school.mp3",
+  "live in": "audio/t122-live-in.mp3",
+  "lives in": "audio/t123-lives-in.mp3",
+  "my bike": "audio/t124-my-bike.mp3",
+  "my cousin Jenny": "audio/t125-my-cousin-jenny.mp3",
+  "pen case": "audio/t126-pen-case.mp3",
+  "school event": "audio/t127-school-event.mp3",
+  "sew": "audio/t128-sew.mp3",
+  "the blue": "audio/t129-the-blue.mp3",
+  "the blue one": "audio/t130-the-blue-one.mp3",
+  "very much": "audio/t131-very-much.mp3",
+  "would like to": "audio/t132-would-like-to.mp3",
+  "your brother's": "audio/t134-your-brother-s.mp3"
 };
   var voice = null;
   function pickVoice() {
@@ -840,7 +865,7 @@
     el.classList.add('playing');
     var file = AUDIO[text];
     if (file) {
-      player = new Audio(AUDIO_BASE + file);
+      player = new Audio(file.indexOf('/') >= 0 ? file : AUDIO_BASE + file);
       player.onended = function () { clearPlaying(el); };
       player.onerror = function () { speak(el, text); };
       var p = player.play();

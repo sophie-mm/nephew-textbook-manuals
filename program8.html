@@ -835,8 +835,54 @@
   "fun": "a1836-fun.mp3",
   "black": "a1854-black.mp3",
   "My father is shooting a video.": "a1822-my-father-is-shooting-a-video.mp3",
-  "My mother is buying an octopus.": "a1832-my-mother-is-buying-an-octopus.mp3"
-  };
+  "My mother is buying an octopus.": "a1832-my-mother-is-buying-an-octopus.mp3",
+  "Are you studying?": "audio/t208-are-you-studying.mp3",
+  "He's not buying takoyaki.": "audio/t211-he-s-not-buying-takoyaki.mp3",
+  "Here it is.": "audio/t212-here-it-is.mp3",
+  "How about": "audio/t142-how-about.mp3",
+  "How about this blue one?": "audio/t213-how-about-this-blue-one.mp3",
+  "How much": "audio/t214-how-much.mp3",
+  "I want a handkerchief for my friend.": "audio/t215-i-want-a-handkerchief-for-my-friend.mp3",
+  "I want a sweater for my father.": "audio/t216-i-want-a-sweater-for-my-father.mp3",
+  "I'm not doing anything now.": "audio/t217-i-m-not-doing-anything-now.mp3",
+  "I'm preparing for the event.": "audio/t218-i-m-preparing-for-the-event.mp3",
+  "I'm studying now.": "audio/t219-i-m-studying-now.mp3",
+  "Is she drawing an apple?": "audio/t223-is-she-drawing-an-apple.mp3",
+  "It's a little expensive.": "audio/t224-it-s-a-little-expensive.mp3",
+  "It's almost midnight.": "audio/t225-it-s-almost-midnight.mp3",
+  "It's twenty-three dollars, please.": "audio/t226-it-s-twenty-three-dollars-please.mp3",
+  "My father is": "audio/t229-my-father-is.mp3",
+  "My mother is": "audio/t230-my-mother-is.mp3",
+  "She is drawing an apple.": "audio/t235-she-is-drawing-an-apple.mp3",
+  "She is putting a tiny figure in the cake.": "audio/t236-she-is-putting-a-tiny-figure-in-the-cake.mp3",
+  "She's looking at the pastry chef.": "audio/t237-she-s-looking-at-the-pastry-chef.mp3",
+  "The figure": "audio/t241-the-figure.mp3",
+  "The figure is important.": "audio/t242-the-figure-is-important.mp3",
+  "We are": "audio/t248-we-are.mp3",
+  "We're enjoying the event.": "audio/t249-we-re-enjoying-the-event.mp3",
+  "What is she doing?": "audio/t250-what-is-she-doing.mp3",
+  "a tiny figure": "audio/t207-a-tiny-figure.mp3",
+  "an apple": "audio/t087-an-apple.mp3",
+  "dollar": "audio/t209-dollar.mp3",
+  "for the cake": "audio/t210-for-the-cake.mp3",
+  "important for": "audio/t220-important-for.mp3",
+  "in black": "audio/t221-in-black.mp3",
+  "in front of": "audio/t222-in-front-of.mp3",
+  "look at": "audio/t227-look-at.mp3",
+  "making": "audio/t228-making.mp3",
+  "pastry chef": "audio/t231-pastry-chef.mp3",
+  "prepare": "audio/t232-prepare.mp3",
+  "prepare for": "audio/t233-prepare-for.mp3",
+  "put": "audio/t234-put.mp3",
+  "shoot a video": "audio/t238-shoot-a-video.mp3",
+  "talk with": "audio/t239-talk-with.mp3",
+  "the event": "audio/t240-the-event.mp3",
+  "the pastry chef": "audio/t243-the-pastry-chef.mp3",
+  "the same one": "audio/t244-the-same-one.mp3",
+  "the takoyaki stand": "audio/t245-the-takoyaki-stand.mp3",
+  "this blue one": "audio/t246-this-blue-one.mp3",
+  "tiny figure": "audio/t247-tiny-figure.mp3"
+};
   var voice = null;
   function pickVoice() {
     if (!window.speechSynthesis) return;
@@ -872,7 +918,7 @@
     el.classList.add('playing');
     var file = AUDIO[text];
     if (file) {
-      player = new Audio(AUDIO_BASE + file);
+      player = new Audio(file.indexOf('/') >= 0 ? file : AUDIO_BASE + file);
       player.onended = function () { clearPlaying(el); };
       player.onerror = function () { speak(el, text); };
       var p = player.play();

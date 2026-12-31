@@ -785,7 +785,60 @@
   "exactly": "a1328-exactly.mp3",
   "sure": "a298-sure.mp3",
   "foot": "a1300-foot.mp3",
-  "by bus": "a1269-by-bus.mp3"
+  "by bus": "a1269-by-bus.mp3",
+  "Are there any": "audio/t160-are-there-any.mp3",
+  "Are there any convenience stores?": "audio/t161-are-there-any-convenience-stores.mp3",
+  "Australia is famous for its rich nature.": "audio/t162-australia-is-famous-for-its-rich-nature.mp3",
+  "Can you tell me about": "audio/t166-can-you-tell-me-about.mp3",
+  "Excuse me, but": "audio/t169-excuse-me-but.mp3",
+  "Go down the stairs to the first floor.": "audio/t172-go-down-the-stairs-to-the-first-floor.mp3",
+  "Go up the stairs to the third floor.": "audio/t173-go-up-the-stairs-to-the-third-floor.mp3",
+  "Go up the stairs, and turn left.": "audio/t174-go-up-the-stairs-and-turn-left.mp3",
+  "How do you go": "audio/t175-how-do-you-go.mp3",
+  "I usually go there by": "audio/t176-i-usually-go-there-by.mp3",
+  "I usually go to those parks by bike.": "audio/t177-i-usually-go-to-those-parks-by-bike.mp3",
+  "It is famous for": "audio/t179-it-is-famous-for.mp3",
+  "Please come someday.": "audio/t192-please-come-someday.mp3",
+  "There are": "audio/t197-there-are.mp3",
+  "There are three parks.": "audio/t198-there-are-three-parks.mp3",
+  "There is": "audio/t199-there-is.mp3",
+  "There is a": "audio/t200-there-is-a.mp3",
+  "There is a park.": "audio/t201-there-is-a-park.mp3",
+  "There is a steak restaurant over there.": "audio/t202-there-is-a-steak-restaurant-over-there.mp3",
+  "a library": "audio/t154-a-library.mp3",
+  "a lot of": "audio/t155-a-lot-of.mp3",
+  "amusement park": "audio/t156-amusement-park.mp3",
+  "any convenience stores": "audio/t157-any-convenience-stores.mp3",
+  "any convenience stores in this town": "audio/t158-any-convenience-stores-in-this-town.mp3",
+  "are not": "audio/t159-are-not.mp3",
+  "be like": "audio/t163-be-like.mp3",
+  "by the pond": "audio/t164-by-the-pond.mp3",
+  "by train": "audio/t165-by-train.mp3",
+  "convenience store": "audio/t167-convenience-store.mp3",
+  "coral reef": "audio/t168-coral-reef.mp3",
+  "famous for": "audio/t170-famous-for.mp3",
+  "for its rich nature": "audio/t171-for-its-rich-nature.mp3",
+  "in this town": "audio/t178-in-this-town.mp3",
+  "look like": "audio/t180-look-like.mp3",
+  "near my house": "audio/t181-near-my-house.mp3",
+  "next to": "audio/t182-next-to.mp3",
+  "next to the gate": "audio/t183-next-to-the-gate.mp3",
+  "on foot": "audio/t184-on-foot.mp3",
+  "on the first floor": "audio/t185-on-the-first-floor.mp3",
+  "on the floor": "audio/t186-on-the-floor.mp3",
+  "on the second floor": "audio/t187-on-the-second-floor.mp3",
+  "on the third floor": "audio/t188-on-the-third-floor.mp3",
+  "on your left": "audio/t189-on-your-left.mp3",
+  "on your right": "audio/t190-on-your-right.mp3",
+  "over there": "audio/t191-over-there.mp3",
+  "shopping mall": "audio/t193-shopping-mall.mp3",
+  "show you around": "audio/t194-show-you-around.mp3",
+  "small kangaroos": "audio/t195-small-kangaroos.mp3",
+  "something sweet": "audio/t196-something-sweet.mp3",
+  "three parks": "audio/t203-three-parks.mp3",
+  "to school": "audio/t204-to-school.mp3",
+  "turn left": "audio/t205-turn-left.mp3",
+  "turn right": "audio/t206-turn-right.mp3"
 };
   var voice = null;
   function pickVoice() {
@@ -822,7 +875,7 @@
     el.classList.add('playing');
     var file = AUDIO[text];
     if (file) {
-      player = new Audio(AUDIO_BASE + file);
+      player = new Audio(file.indexOf('/') >= 0 ? file : AUDIO_BASE + file);
       player.onended = function () { clearPlaying(el); };
       player.onerror = function () { speak(el, text); };
       var p = player.play();
